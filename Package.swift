@@ -9,7 +9,7 @@ let sherpaOnnx: Target = Context.environment["JARVIS_LOCAL_SHERPA"] == "1"
     : .binaryTarget(
         name: "SherpaOnnx",
         url: "https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/v1.3.0/SherpaOnnx.xcframework.zip",
-        checksum: "0000000000000000000000000000000000000000000000000000000000000000"
+        checksum: "e5f1192d472b769cc76775a127f79e5ff33c1d061c8a8ea40f6a766db09cf42a"
     )
 
 let package = Package(
