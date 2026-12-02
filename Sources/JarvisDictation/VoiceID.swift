@@ -1,5 +1,5 @@
 import AVFoundation
-import CSherpaOnnx
+import SherpaOnnx
 import Foundation
 import JarvisCore
 

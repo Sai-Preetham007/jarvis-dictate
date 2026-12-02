@@ -9,6 +9,8 @@ DerivedData/
 *.p12
 *.pem
 vendor/
+vendor
+Frameworks/
 
 # Local experiments and their build output (not part of the app)
 bench/.venv/

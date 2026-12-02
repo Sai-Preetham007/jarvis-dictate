@@ -1,6 +1,17 @@
 // swift-tools-version: 6.0
 import PackageDescription
 
+// Voice-ID library (sherpa-onnx C API + onnxruntime) as a prebuilt XCFramework.
+// JARVIS_LOCAL_SHERPA=1 uses the local copy from scripts/make-sherpa-xcframework.sh
+// (needs `make voiceid`); otherwise SwiftPM downloads it from the GitHub release.
+let sherpaOnnx: Target = Context.environment["JARVIS_LOCAL_SHERPA"] == "1"
+    ? .binaryTarget(name: "SherpaOnnx", path: "Frameworks/SherpaOnnx.xcframework")
+    : .binaryTarget(
+        name: "SherpaOnnx",
+        url: "https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/v1.3.0/SherpaOnnx.xcframework.zip",
+        checksum: "0000000000000000000000000000000000000000000000000000000000000000"
+    )
+
 let package = Package(
     name: "Jarvis",
     platforms: [.macOS("26.0")],
@@ -13,20 +24,17 @@ let package = Package(
         // Pure logic (text diffing, transcript assembly, hotkey gesture, wake/stop
         // phrases, voice matching): unit checked by `make test`.
         .target(name: "JarvisCore"),
-        // sherpa-onnx C API (on-device speaker verification). Run `make voiceid` first.
-        .systemLibrary(name: "CSherpaOnnx", path: "Sources/CSherpaOnnx"),
+        // sherpa-onnx C API (on-device speaker verification), imported as `SherpaOnnx`.
+        sherpaOnnx,
         // The reusable dictation engine: audio, speech, hotkey, typing, overlay UI.
         .target(
             name: "JarvisDictation",
-            dependencies: ["JarvisCore", "CSherpaOnnx"],
+            dependencies: ["JarvisCore", "SherpaOnnx"],
             linkerSettings: [
                 .linkedFramework("Speech"),
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("AppKit"),
                 .linkedFramework("ServiceManagement"),
-                .unsafeFlags([
-                    "-L\(Context.packageDirectory)/vendor/sherpa/lib",
-                ]),
             ]
         ),
         // The Jarvis Dictate menu-bar app: a thin shell over the engine.
