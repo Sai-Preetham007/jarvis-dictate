@@ -12,7 +12,7 @@ import JarvisCore
 /// rest into the wrong app, and the live self-correction sent Backspaces into it too,
 /// deleting the user's own text.
 @MainActor
-final class TextInjector {
+public final class TextInjector {
     /// Marks our own events so the hotkey monitor can ignore them.
     nonisolated static let eventMarker: Int64 = 0x4A41_5256 // "JARV"
 
@@ -88,6 +88,15 @@ final class TextInjector {
     }
 
     var currentTarget: Target? { current?.target }
+
+    // MARK: - Explicit commands (always act on the app in front)
+
+    /// Paste into the front app (a search into the address bar). For explicit commands only:
+    /// dictation goes through `update` / `paste`, which keep the target lock and text-box guard.
+    public func pasteToFrontApp(_ text: String) {
+        guard !text.isEmpty else { return }
+        pasteNow(text)
+    }
 
     // MARK: - Typing
 
@@ -267,7 +276,9 @@ final class TextInjector {
         flush()
     }
 
-    private func tapKey(_ code: CGKeyCode, flags: CGEventFlags = []) {
+    /// A keyboard shortcut for the front app ("new tab" = ⌘T). For explicit commands, which act
+    /// on the app in front by definition; dictation never uses it.
+    public func tapKey(_ code: CGKeyCode, flags: CGEventFlags = []) {
         post(keyCode: code, down: true, flags: flags)
         post(keyCode: code, down: false, flags: flags)
     }

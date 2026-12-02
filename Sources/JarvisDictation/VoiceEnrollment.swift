@@ -110,7 +110,9 @@ public final class VoiceEnrollment: ObservableObject {
 
     private func record() async -> [Float]? {
         do {
-            return try await recorder.record(seconds: Self.clipSeconds) { [weak self] l in
+            // Same microphone processing as "Hey Jarvis" listening, so the voiceprints compare like for like.
+            return try await recorder.record(seconds: Self.clipSeconds,
+                                             echoCancellation: controller.settings.echoCancellation) { [weak self] l in
                 Task { @MainActor in if self?.isBusy == true { self?.level = l } }
             }
         } catch {

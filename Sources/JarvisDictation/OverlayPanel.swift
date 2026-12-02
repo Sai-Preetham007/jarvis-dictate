@@ -66,17 +66,19 @@ private struct OverlayView: View {
     }
 
     private var caption: String {
+        if !controller.feedback.isEmpty, controller.state == .idle || controller.state == .armed { return controller.feedback }
         let t = controller.transcript.text
         if !t.isEmpty { return t }
         switch controller.state {
         case .starting: return "Starting…"
         case .finishing: return "Finishing…"
-        default: return "Listening… start talking"
+        default: return controller.mode == .command ? "Say a command…" : "Listening… start talking"
         }
     }
 
     private var hint: String {
-        controller.state == .finishing ? "" : "“Thanks Jarvis” to finish"
+        if !controller.feedback.isEmpty || controller.state == .finishing { return "" }
+        return controller.mode == .command ? "Command" : "“Thanks Jarvis” to finish"
     }
 }
 

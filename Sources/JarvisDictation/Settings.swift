@@ -27,6 +27,10 @@ public final class AppSettings: ObservableObject {
     /// Listen for "Hey Jarvis" to start dictation hands-free (keeps the mic on).
     /// Off by default: the mic stays closed until you press the hotkey.
     @Published public var wakeWord: Bool { didSet { d.set(wakeWord, forKey: "wakeWord") } }
+    /// Subtract the Mac's own speaker sound from the microphone (Apple voice processing), so music
+    /// and videos don't drown out your voice. Read at the start of each listening session.
+    /// Off by default; Jarvis Dictate has no switch for it.
+    @Published public var echoCancellation: Bool { didSet { d.set(echoCancellation, forKey: "echoCancellation") } }
     /// After "Hey Jarvis", stop once you've been quiet this long.
     @Published public var silenceSeconds: Double { didSet { d.set(silenceSeconds, forKey: "silenceSeconds") } }
     /// Only the enrolled owner's voice can start dictation with "Hey Jarvis".
@@ -53,6 +57,7 @@ public final class AppSettings: ObservableObject {
         playSounds = d.object(forKey: "playSounds") as? Bool ?? true
         showOverlay = d.object(forKey: "showOverlay") as? Bool ?? true
         wakeWord = d.object(forKey: "wakeWord") as? Bool ?? false
+        echoCancellation = d.object(forKey: "echoCancellation") as? Bool ?? false
         silenceSeconds = d.object(forKey: "silenceSeconds") as? Double ?? 3
         voiceLock = d.object(forKey: "voiceLock") as? Bool ?? true
         voiceStrictness = VoiceStrictness(rawValue: d.string(forKey: "voiceStrictness") ?? "") ?? .balanced

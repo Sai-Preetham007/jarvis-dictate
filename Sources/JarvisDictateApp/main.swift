@@ -7,7 +7,7 @@ import JarvisCore
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let settings = AppSettings()
-    private lazy var controller = DictationController(settings: settings)
+    private lazy var controller = DictationController(settings: settings, identity: .dictate)
     private var statusItem: NSStatusItem!
     private var overlay: OverlayPanel!
     private var settingsWindow: NSWindow?
@@ -197,7 +197,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--voice-score"), i + 2 < Comman
 // several clip lengths and scoring rules, so the voice check can be tuned on real audio.
 if let i = CommandLine.arguments.firstIndex(of: "--wake-eval"), i + 1 < CommandLine.arguments.count {
     guard let embedder = SpeakerEmbedder.shared else { print("ERROR: voice model not loaded"); exit(1) }
-    guard let profile = VoiceProfile.load() else { print("ERROR: no voiceprint saved"); exit(1) }
+    guard let profile = VoiceProfile.load(for: .dictate) else { print("ERROR: no voiceprint saved"); exit(1) }
     let dir = URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
     let centroid = profile.centroid
     /// centroid = the app's rule today; max = best single enrollment take; top2 = mean of the best two.
@@ -269,7 +269,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--wake-eval"), i + 1 < CommandL
         if learn {
             var updated = profile
             for (_, e) in realEmbeddings { updated.learn(e) }
-            do { try updated.save(); print("learned \(updated.learned?.count ?? 0) real clips into the voiceprint") }
+            do { try updated.save(for: .dictate); print("learned \(updated.learned?.count ?? 0) real clips into the voiceprint") }
             catch { print("ERROR saving voiceprint: \(error)") }
         }
     }

@@ -86,26 +86,28 @@ public struct VoiceProfile: Codable {
         VoiceMatch.cosine(centroid, embedding)
     }
 
-    // MARK: Storage (~/Library/Application Support/Jarvis/voiceprint.json)
+    // MARK: Storage (~/Library/Application Support/<identity.supportFolder>/voiceprint.json)
+    // Each app keeps its own voiceprint: "Jarvis" for Jarvis Dictate (where it has always been),
+    // "Jarvis Control" for Jarvis Control.
 
-    static var url: URL {
+    static func url(for identity: AppIdentity) -> URL {
         let dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Jarvis", isDirectory: true)
+            .appendingPathComponent(identity.supportFolder, isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("voiceprint.json")
     }
 
-    public static func load() -> VoiceProfile? {
-        guard let data = try? Data(contentsOf: url) else { return nil }
+    public static func load(for identity: AppIdentity) -> VoiceProfile? {
+        guard let data = try? Data(contentsOf: url(for: identity)) else { return nil }
         return try? JSONDecoder().decode(VoiceProfile.self, from: data)
     }
 
-    public func save() throws {
-        try JSONEncoder().encode(self).write(to: Self.url, options: .atomic)
+    public func save(for identity: AppIdentity) throws {
+        try JSONEncoder().encode(self).write(to: Self.url(for: identity), options: .atomic)
     }
 
-    static func delete() {
-        try? FileManager.default.removeItem(at: url)
+    static func delete(for identity: AppIdentity) {
+        try? FileManager.default.removeItem(at: url(for: identity))
     }
 }
 
@@ -114,10 +116,10 @@ final class ClipRecorder {
     static let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 16_000, channels: 1, interleaved: false)!
     private let capture = AudioCapture()
 
-    func record(seconds: Double, onLevel: ((Float) -> Void)? = nil) async throws -> [Float] {
+    func record(seconds: Double, echoCancellation: Bool = false, onLevel: ((Float) -> Void)? = nil) async throws -> [Float] {
         let collected = SampleBox()
         capture.onLevel = onLevel
-        try capture.start(targetFormat: Self.format) { buf in
+        try capture.start(targetFormat: Self.format, echoCancellation: echoCancellation) { buf in
             guard let p = buf.floatChannelData?[0] else { return }
             collected.append(UnsafeBufferPointer(start: p, count: Int(buf.frameLength)))
         }
@@ -176,6 +178,25 @@ public enum VoiceGate {
         }
         let trimmed = VoiceMatch.trimSilence(clip, sampleRate: ring.sampleRate)
         return trimmed.count > Int(ring.sampleRate * 0.3) ? trimmed : clip
+    }
+
+    /// The audio of one spoken sentence (first word → last word, at most 6 s), for checking who said it.
+    static func utteranceClip(ring: AudioRing, words: [TimedWord]) -> [Float] {
+        guard let a = words.first?.start, let b = words.last?.end, b > a else { return [] }
+        let clip = ring.slice(from: a - 0.1, to: min(b + 0.1, a + 6))
+        let trimmed = VoiceMatch.trimSilence(clip, sampleRate: ring.sampleRate)
+        return trimmed.count > Int(ring.sampleRate * 0.3) ? trimmed : clip
+    }
+
+    /// Is this whole sentence in the owner's voice? Too-short clips can't be judged: `.unchecked`.
+    public static func checkUtterance(ring: AudioRing?, words: [TimedWord], profile: VoiceProfile, threshold: Float) -> Verdict {
+        guard let embedder = SpeakerEmbedder.shared else { return .unchecked("voice model missing") }
+        guard let ring else { return .unchecked("no audio") }
+        let clip = utteranceClip(ring: ring, words: words)
+        guard clip.count >= Int(ring.sampleRate * 1.0) else { return .unchecked("too short to tell") }
+        guard let e = embedder.embed(clip, sampleRate: ring.sampleRate) else { return .unchecked("clip too short") }
+        let score = profile.score(e)
+        return score >= threshold ? .owner(score) : .stranger(score)
     }
 
     public static func check(ring: AudioRing?, words: [TimedWord], profile: VoiceProfile, threshold: Float) -> Verdict {

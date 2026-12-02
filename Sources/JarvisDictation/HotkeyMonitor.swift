@@ -1,5 +1,6 @@
 import AppKit
 import CoreGraphics
+import JarvisCore
 
 /// Which key triggers dictation. Modifier-only keys work well: you can hold them
 /// without typing anything, like Claude Code's hold-to-talk.
@@ -45,13 +46,23 @@ public enum HotkeyChoice: String, CaseIterable, Identifiable {
 /// with no relaunch needed.
 final class HotkeyMonitor {
     var choice: HotkeyChoice = .rightOption { didSet { isDown = false } }
-    var onDown: (() -> Void)?
+    /// Key went down; `true` if Shift was already held.
+    var onDown: ((Bool) -> Void)?
     var onUp: (() -> Void)?
     var onOtherKey: (() -> Void)?
+    /// Double-tap Right ⌥ or ⌃⌥P: pause / resume. Only while `pauseGestureEnabled`.
+    var onPauseKey: (() -> Void)?
+    /// Off: neither pause gesture does anything, and ⌃⌥P is an ordinary shortcut.
+    var pauseGestureEnabled = false { didSet { pauseTap = DoubleTap() } }
 
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
     private var isDown = false
+    /// The current press started with Shift held: letting go of Shift is not a shortcut.
+    private var shiftAtDown = false
+    /// Double-tap Right ⌥ (whichever key is the hotkey). A key, a click or another modifier
+    /// while Right ⌥ is held makes it a shortcut, not a tap.
+    private var pauseTap = DoubleTap()
 
     var isActive: Bool { tap.map { CGEvent.tapIsEnabled(tap: $0) } ?? false }
 
@@ -63,6 +74,7 @@ final class HotkeyMonitor {
             return CGEvent.tapIsEnabled(tap: tap)
         }
         let mask = (1 << CGEventType.flagsChanged.rawValue) | (1 << CGEventType.keyDown.rawValue)
+            | (1 << CGEventType.leftMouseDown.rawValue) | (1 << CGEventType.rightMouseDown.rawValue)
         let callback: CGEventTapCallBack = { _, type, event, refcon in
             if let refcon {
                 Unmanaged<HotkeyMonitor>.fromOpaque(refcon).takeUnretainedValue().handle(type, event)
@@ -87,6 +99,17 @@ final class HotkeyMonitor {
         return true
     }
 
+    /// Right ⌥ went down or up. Timed by when the key was physically pressed, not when this
+    /// (possibly busy) thread got the event, so a slow main thread can't turn a quick tap into a slow one.
+    private func trackPauseTap(_ event: CGEvent) {
+        let time = TimeInterval(event.timestamp) / 1_000_000_000
+        if (event.flags.rawValue & 0x40) != 0 { // NX_DEVICERALTKEYMASK
+            pauseTap.down(at: time)
+        } else if pauseTap.up(at: time) {
+            onPauseKey?()
+        }
+    }
+
     func stop() {
         if let tap { CGEvent.tapEnable(tap: tap, enable: false) }
         if let source { CFRunLoopRemoveSource(CFRunLoopGetMain(), source, .commonModes) }
@@ -99,12 +122,30 @@ final class HotkeyMonitor {
         switch type {
         case .tapDisabledByTimeout, .tapDisabledByUserInput:
             if let tap { CGEvent.tapEnable(tap: tap, enable: true) }
+        case .leftMouseDown, .rightMouseDown:
+            pauseTap.interrupt() // ⌥-click is not a tap
         case .keyDown:
             if event.getIntegerValueField(.eventSourceUserData) == TextInjector.eventMarker { return }
+            pauseTap.interrupt()
+            // ⌃⌥P (exactly Control + Option, nothing else held), ignoring key repeat.
+            let f = event.flags
+            if pauseGestureEnabled, event.getIntegerValueField(.keyboardEventKeycode) == 35,
+               f.contains(.maskControl), f.contains(.maskAlternate), !f.contains(.maskCommand), !f.contains(.maskShift),
+               event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
+                onPauseKey?()
+                return
+            }
             if isDown { onOtherKey?() }
         case .flagsChanged:
             let code = event.getIntegerValueField(.keyboardEventKeycode)
+            if code == 61 {
+                if pauseGestureEnabled { trackPauseTap(event) }
+            } else {
+                pauseTap.interrupt()
+            }
             guard code == choice.keyCode else {
+                // Shift held from the start of the press: changing it is fine.
+                if shiftAtDown, code == 56 || code == 60 { return }
                 // Another modifier pressed alongside ours (e.g. ⌥⇧) → it's a shortcut.
                 if isDown { onOtherKey?() }
                 return
@@ -112,7 +153,12 @@ final class HotkeyMonitor {
             let pressed = (event.flags.rawValue & choice.flagMask) != 0
             guard pressed != isDown else { return }
             isDown = pressed
-            pressed ? onDown?() : onUp?()
+            if pressed {
+                shiftAtDown = event.flags.contains(.maskShift)
+                onDown?(shiftAtDown)
+            } else {
+                onUp?()
+            }
         default:
             break
         }

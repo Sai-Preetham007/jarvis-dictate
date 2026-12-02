@@ -12,6 +12,8 @@ public final class SpeechEngine {
     /// (text, isFinal, words with their audio timestamps). Delivered on the main actor.
     public var onResult: ((String, Bool, [TimedWord]) -> Void)?
     var onLevel: ((Float) -> Void)?
+    /// Microphone sessions cancel the Mac's own sound (AppSettings.echoCancellation). Read at each start.
+    var echoCancellation = false
 
     public init() {}
 
@@ -83,7 +85,7 @@ public final class SpeechEngine {
             audio.onLevel = { [weak self] level in
                 Task { @MainActor in self?.onLevel?(level) }
             }
-            try audio.start(targetFormat: format, onBuffer: feed)
+            try audio.start(targetFormat: format, echoCancellation: echoCancellation, onBuffer: feed)
         case .file(let url):
             try FileFeeder.stream(url, as: format, onBuffer: feed)
         }
