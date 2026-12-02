@@ -7,6 +7,18 @@ SIGN_ID    := $(shell security find-certificate -c "$(CERT_NAME)" >/dev/null 2>&
 
 VOICE_MODEL := vendor/models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx
 
+# Voice-ID library: the SwiftPM binary target SherpaOnnx (an XCFramework holding the
+# sherpa-onnx C API dylib and the onnxruntime dylib it loads). JARVIS_LOCAL_SHERPA=1
+# builds it from vendor/ with scripts/make-sherpa-xcframework.sh; otherwise SwiftPM
+# downloads it from the GitHub release into .build/artifacts.
+ifeq ($(JARVIS_LOCAL_SHERPA),1)
+SHERPA_XCFRAMEWORK := Frameworks/SherpaOnnx.xcframework
+SHERPA_LOCAL       := $(SHERPA_XCFRAMEWORK)
+else
+SHERPA_XCFRAMEWORK := .build/artifacts/*/SherpaOnnx/SherpaOnnx.xcframework
+SHERPA_LOCAL       :=
+endif
+
 .PHONY: build app test run install uninstall cert clean voiceid icon dmg site
 
 build: app
@@ -15,16 +27,20 @@ build: app
 voiceid:
 	@test -f $(VOICE_MODEL) -a -f vendor/sherpa/lib/libsherpa-onnx-c-api.dylib || ./scripts/fetch-voiceid.sh
 
-app: voiceid
-	swift build -c release --product Jarvis
+# Local XCFramework (JARVIS_LOCAL_SHERPA=1), packaged from vendor/.
+Frameworks/SherpaOnnx.xcframework: | voiceid
+	./scripts/make-sherpa-xcframework.sh
+
+app: voiceid $(SHERPA_LOCAL)
+	swift build -c release --product JarvisDictate
 	rm -rf $(APP)
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources $(APP)/Contents/Frameworks
-	cp .build/release/Jarvis $(APP)/Contents/MacOS/JarvisDictate
+	cp .build/release/JarvisDictate $(APP)/Contents/MacOS/JarvisDictate
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
 	cp $(VOICE_MODEL) $(APP)/Contents/Resources/voiceid.onnx
 	cp Resources/AppIcon.icns $(APP)/Contents/Resources/AppIcon.icns
 	cp Resources/LogoLoop.webp $(APP)/Contents/Resources/LogoLoop.webp
-	cp vendor/sherpa/lib/libsherpa-onnx-c-api.dylib vendor/sherpa/lib/libonnxruntime.dylib $(APP)/Contents/Frameworks/
+	cp $(SHERPA_XCFRAMEWORK)/macos-arm64/libsherpa-onnx-c-api.dylib $(SHERPA_XCFRAMEWORK)/macos-arm64/libonnxruntime.dylib $(APP)/Contents/Frameworks/
 	codesign --force --sign "$(SIGN_ID)" $(APP)/Contents/Frameworks/*.dylib
 	codesign --force --sign "$(SIGN_ID)" --identifier $(BUNDLE_ID) $(APP)
 	@echo "Built $(APP) (signed with: $(SIGN_ID))"
@@ -47,8 +63,9 @@ dmg: app
 site:
 	python3 scripts/build-site.py
 
-test:
+test: $(SHERPA_LOCAL)
 	swift run JarvisCoreChecks
+	cargo test --manifest-path core/Cargo.toml
 
 run: app
 	-pkill -x JarvisDictate
