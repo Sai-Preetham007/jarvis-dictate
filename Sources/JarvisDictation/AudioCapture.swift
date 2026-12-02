@@ -9,7 +9,7 @@ final class AudioCapture {
     /// Called on the audio thread with a 0...1 loudness value, for the level meter.
     var onLevel: ((Float) -> Void)?
 
-    func start(targetFormat: AVAudioFormat, onBuffer: @escaping (AVAudioPCMBuffer) -> Void) throws {
+    public func start(targetFormat: AVAudioFormat, onBuffer: @escaping (AVAudioPCMBuffer) -> Void) throws {
         let input = engine.inputNode
         let inFormat = input.outputFormat(forBus: 0)
         guard inFormat.sampleRate > 0, inFormat.channelCount > 0 else {
@@ -45,7 +45,7 @@ final class AudioCapture {
         running = true
     }
 
-    func stop() {
+    public func stop() {
         guard running else { return }
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()

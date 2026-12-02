@@ -5,7 +5,9 @@ let package = Package(
     name: "Jarvis",
     platforms: [.macOS("26.0")],
     products: [
-        .executable(name: "Jarvis", targets: ["Jarvis"]),
+        .library(name: "JarvisDictation", targets: ["JarvisDictation", "JarvisCore"]),
+        .library(name: "JarvisCore", targets: ["JarvisCore"]),
+        .executable(name: "JarvisDictate", targets: ["JarvisDictateApp"]),
     ],
     targets: [
         // Pure logic (text diffing, transcript assembly, hotkey gesture, wake/stop
@@ -13,9 +15,9 @@ let package = Package(
         .target(name: "JarvisCore"),
         // sherpa-onnx C API (on-device speaker verification). Run `make voiceid` first.
         .systemLibrary(name: "CSherpaOnnx", path: "Sources/CSherpaOnnx"),
-        // The menu-bar app: audio, speech, hotkey, typing, UI.
-        .executableTarget(
-            name: "Jarvis",
+        // The reusable dictation engine: audio, speech, hotkey, typing, overlay UI.
+        .target(
+            name: "JarvisDictation",
             dependencies: ["JarvisCore", "CSherpaOnnx"],
             linkerSettings: [
                 .linkedFramework("Speech"),
@@ -24,7 +26,16 @@ let package = Package(
                 .linkedFramework("ServiceManagement"),
                 .unsafeFlags([
                     "-L\(Context.packageDirectory)/vendor/sherpa/lib",
-                    // Bundled app: dylibs live in Jarvis.app/Contents/Frameworks.
+                ]),
+            ]
+        ),
+        // The Jarvis Dictate menu-bar app: a thin shell over the engine.
+        .executableTarget(
+            name: "JarvisDictateApp",
+            dependencies: ["JarvisDictation"],
+            linkerSettings: [
+                .unsafeFlags([
+                    // Bundled app: dylibs live in JarvisDictate.app/Contents/Frameworks.
                     "-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks",
                 ]),
             ]

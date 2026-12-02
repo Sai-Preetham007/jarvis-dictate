@@ -3,8 +3,8 @@ import JarvisCore
 
 /// The heart of Jarvis: (hotkey | "Hey Jarvis") → microphone → streaming recognizer → typed text.
 @MainActor
-final class DictationController: ObservableObject {
-    enum State: Equatable {
+public final class DictationController: ObservableObject {
+    public enum State: Equatable {
         case idle
         /// Mic on, listening only for "Hey Jarvis". Nothing is typed.
         case armed
@@ -16,16 +16,16 @@ final class DictationController: ObservableObject {
     /// What started the current dictation; it decides how the dictation ends.
     enum Trigger { case hotkey, voice }
 
-    @Published private(set) var state: State = .idle
+    @Published public private(set) var state: State = .idle
     @Published private(set) var transcript = Transcript()
-    @Published private(set) var level: Float = 0
-    @Published var status: String = ""
+    @Published public private(set) var level: Float = 0
+    @Published public var status: String = ""
     /// Whether the global hotkey is currently being received.
-    @Published private(set) var hotkeyActive = false
+    @Published public private(set) var hotkeyActive = false
     /// The owner's enrolled voice ("only my voice"). nil = not set up.
-    @Published private(set) var voiceProfile = VoiceProfile.load()
+    @Published public private(set) var voiceProfile = VoiceProfile.load()
     /// The latest "Hey Jarvis" voice check, for Settings (e.g. "Ignored: not your voice (0.21)").
-    @Published private(set) var lastVoiceCheck = ""
+    @Published public private(set) var lastVoiceCheck = ""
 
     let settings: AppSettings
     private let engine = SpeechEngine()
@@ -61,7 +61,7 @@ final class DictationController: ObservableObject {
     /// …or this long if nothing at all is said after "Hey Jarvis".
     private let nothingSaidTimeout: TimeInterval = 6.0
 
-    init(settings: AppSettings) {
+    public init(settings: AppSettings) {
         self.settings = settings
 
         engine.onResult = { [weak self] text, isFinal, words in self?.handle(text: text, isFinal: isFinal, words: words) }
@@ -94,26 +94,26 @@ final class DictationController: ObservableObject {
     }
 
     /// True while dictating (red mic, overlay visible). Not true while just armed.
-    var isActive: Bool {
+    public var isActive: Bool {
         switch state {
         case .starting, .listening, .finishing: return true
         case .idle, .armed: return false
         }
     }
 
-    func setHotkey(_ choice: HotkeyChoice) {
+    public func setHotkey(_ choice: HotkeyChoice) {
         hotkey.choice = choice
         gesture = HotkeyGesture()
     }
 
     /// Attach the keyboard tap if it isn't already (no-op when it's running).
-    func restartHotkeyMonitor() {
+    public func restartHotkeyMonitor() {
         let active = hotkey.ensureRunning()
         if active != hotkeyActive { hotkeyActive = active }
     }
 
     /// Download the speech model now, so the first dictation starts instantly.
-    func warmUp() {
+    public func warmUp() {
         Task {
             do {
                 _ = try await engine.prepare(locale: settings.locale) { p in
@@ -130,7 +130,7 @@ final class DictationController: ObservableObject {
     // MARK: "Hey Jarvis" wake word
 
     /// Turn wake listening on or off after the setting changes.
-    func wakeWordSettingChanged() {
+    public func wakeWordSettingChanged() {
         if settings.wakeWord { rearmIfNeeded() } else { disarm() }
     }
 
@@ -265,7 +265,7 @@ final class DictationController: ObservableObject {
 
     /// Snapshots only (`--snapshot <dir> --fresh`): show the app the way a new user sees it,
     /// with no voice set up. Only the in-memory copy is cleared; the saved voiceprint stays on disk.
-    func hideVoiceProfileForSnapshot() {
+    public func hideVoiceProfileForSnapshot() {
         voiceProfile = nil
         lastVoiceCheck = ""
     }
@@ -296,7 +296,7 @@ final class DictationController: ObservableObject {
 
     // MARK: Menu actions
 
-    func toggleFromMenu() {
+    public func toggleFromMenu() {
         if isActive { stop() } else { start() }
         gesture.reset()
     }
@@ -526,5 +526,5 @@ final class DictationController: ObservableObject {
 }
 
 extension Notification.Name {
-    static let jarvisNeedsPermissions = Notification.Name("jarvisNeedsPermissions")
+    public static let jarvisNeedsPermissions = Notification.Name("jarvisNeedsPermissions")
 }

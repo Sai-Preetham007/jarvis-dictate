@@ -4,36 +4,36 @@ import JarvisCore
 /// Records the owner saying "Hey Jarvis" a few times and saves their voiceprint.
 /// Also runs a quick "is this me?" test against the saved voiceprint.
 @MainActor
-final class VoiceEnrollment: ObservableObject {
+public final class VoiceEnrollment: ObservableObject {
     enum Phase: Equatable {
         case idle
         case recording(take: Int)  // 1-based
         case testing
     }
 
-    static let takes = 5
+    public static let takes = 5
     private static let clipSeconds = 2.5
 
     @Published private(set) var phase: Phase = .idle
     /// Instruction or result line shown under the buttons.
-    @Published private(set) var message = ""
+    @Published public private(set) var message = ""
     /// Microphone loudness 0…1 while recording, for the animated mic.
-    @Published private(set) var level: Float = 0
+    @Published public private(set) var level: Float = 0
     /// Takes recorded so far in the current setup (0…takes).
-    @Published private(set) var completedTakes = 0
+    @Published public private(set) var completedTakes = 0
     /// True right after a successful setup.
-    @Published private(set) var justSaved = false
+    @Published public private(set) var justSaved = false
 
     private let controller: DictationController
     private let recorder = ClipRecorder()
 
-    init(controller: DictationController) {
+    public init(controller: DictationController) {
         self.controller = controller
     }
 
-    var isBusy: Bool { phase != .idle }
+    public var isBusy: Bool { phase != .idle }
 
-    func enroll() {
+    public func enroll() {
         guard !isBusy else { return }
         guard let embedder = SpeakerEmbedder.shared else {
             message = "The voice-ID model is missing from the app. Rebuild with `make install`."
@@ -79,7 +79,7 @@ final class VoiceEnrollment: ObservableObject {
         }
     }
 
-    func test() {
+    public func test() {
         guard !isBusy else { return }
         guard let profile = controller.voiceProfile, let embedder = SpeakerEmbedder.shared else { return }
         Task {
@@ -101,7 +101,7 @@ final class VoiceEnrollment: ObservableObject {
         }
     }
 
-    func remove() {
+    public func remove() {
         controller.setVoiceProfile(nil)
         justSaved = false
         completedTakes = 0

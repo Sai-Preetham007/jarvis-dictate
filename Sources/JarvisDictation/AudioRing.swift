@@ -4,7 +4,7 @@ import AVFoundation
 /// the recognizer's own timeline (seconds since the session started). When "Hey
 /// Jarvis" is heard, the clip of just those words can be cut out by its timestamps.
 /// Thread-safe: written from the audio thread, read from the main thread.
-final class AudioRing {
+public final class AudioRing {
     let sampleRate: Double
     private let capacity: Int
     private var buffer: [Float]
@@ -18,7 +18,7 @@ final class AudioRing {
     }
 
     /// For re-scoring saved audio: a ring whose timeline starts at `startTime`.
-    convenience init(sampleRate: Double, seconds: Double = 10, startTime: Double, samples: [Float]) {
+    public convenience init(sampleRate: Double, seconds: Double = 10, startTime: Double, samples: [Float]) {
         self.init(sampleRate: sampleRate, seconds: seconds)
         written = Int((startTime * sampleRate).rounded())
         for x in samples.suffix(capacity) {
@@ -49,7 +49,7 @@ final class AudioRing {
     }
 
     /// Audio between two times on the session timeline (clamped to what's kept).
-    func slice(from t0: Double, to t1: Double) -> [Float] {
+    public func slice(from t0: Double, to t1: Double) -> [Float] {
         lock.lock()
         defer { lock.unlock() }
         let oldest = max(0, written - capacity)

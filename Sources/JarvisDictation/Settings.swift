@@ -1,14 +1,14 @@
 import Foundation
 import ServiceManagement
 
-enum InsertMode: String, CaseIterable, Identifiable {
+public enum InsertMode: String, CaseIterable, Identifiable {
     /// Text appears as you speak and corrects itself in place (like Claude Code).
     case live
     /// Text is pasted in one go when you stop. For apps that dislike synthetic typing.
     case pasteWhenDone
 
-    var id: String { rawValue }
-    var title: String {
+    public var id: String { rawValue }
+    public var title: String {
         switch self {
         case .live: return "Live typing (streams as you speak)"
         case .pasteWhenDone: return "Paste when done"
@@ -16,25 +16,25 @@ enum InsertMode: String, CaseIterable, Identifiable {
     }
 }
 
-final class AppSettings: ObservableObject {
+public final class AppSettings: ObservableObject {
     private let d = UserDefaults.standard
 
-    @Published var hotkey: HotkeyChoice { didSet { d.set(hotkey.rawValue, forKey: "hotkey") } }
-    @Published var insertMode: InsertMode { didSet { d.set(insertMode.rawValue, forKey: "insertMode") } }
-    @Published var localeID: String { didSet { d.set(localeID, forKey: "localeID") } }
-    @Published var playSounds: Bool { didSet { d.set(playSounds, forKey: "playSounds") } }
-    @Published var showOverlay: Bool { didSet { d.set(showOverlay, forKey: "showOverlay") } }
+    @Published public var hotkey: HotkeyChoice { didSet { d.set(hotkey.rawValue, forKey: "hotkey") } }
+    @Published public var insertMode: InsertMode { didSet { d.set(insertMode.rawValue, forKey: "insertMode") } }
+    @Published public var localeID: String { didSet { d.set(localeID, forKey: "localeID") } }
+    @Published public var playSounds: Bool { didSet { d.set(playSounds, forKey: "playSounds") } }
+    @Published public var showOverlay: Bool { didSet { d.set(showOverlay, forKey: "showOverlay") } }
     /// Listen for "Hey Jarvis" to start dictation hands-free (keeps the mic on).
     /// Off by default: the mic stays closed until you press the hotkey.
-    @Published var wakeWord: Bool { didSet { d.set(wakeWord, forKey: "wakeWord") } }
+    @Published public var wakeWord: Bool { didSet { d.set(wakeWord, forKey: "wakeWord") } }
     /// After "Hey Jarvis", stop once you've been quiet this long.
-    @Published var silenceSeconds: Double { didSet { d.set(silenceSeconds, forKey: "silenceSeconds") } }
+    @Published public var silenceSeconds: Double { didSet { d.set(silenceSeconds, forKey: "silenceSeconds") } }
     /// Only the enrolled owner's voice can start dictation with "Hey Jarvis".
-    @Published var voiceLock: Bool { didSet { d.set(voiceLock, forKey: "voiceLock") } }
-    @Published var voiceStrictness: VoiceStrictness { didSet { d.set(voiceStrictness.rawValue, forKey: "voiceStrictness") } }
+    @Published public var voiceLock: Bool { didSet { d.set(voiceLock, forKey: "voiceLock") } }
+    @Published public var voiceStrictness: VoiceStrictness { didSet { d.set(voiceStrictness.rawValue, forKey: "voiceStrictness") } }
     /// The first-launch welcome guide has been completed (or closed).
-    @Published var onboardingDone: Bool { didSet { d.set(onboardingDone, forKey: "onboardingDone") } }
-    @Published var launchAtLogin: Bool {
+    @Published public var onboardingDone: Bool { didSet { d.set(onboardingDone, forKey: "onboardingDone") } }
+    @Published public var launchAtLogin: Bool {
         didSet {
             do {
                 if launchAtLogin { try SMAppService.mainApp.register() }
@@ -45,7 +45,7 @@ final class AppSettings: ObservableObject {
         }
     }
 
-    init() {
+    public init() {
         hotkey = HotkeyChoice(rawValue: d.string(forKey: "hotkey") ?? "") ?? .rightOption
         insertMode = InsertMode(rawValue: d.string(forKey: "insertMode") ?? "") ?? .live
         // "en_US@rg=inzzzz" → "en_US": the region override isn't a language.
@@ -60,5 +60,5 @@ final class AppSettings: ObservableObject {
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
 
-    var locale: Locale { Locale(identifier: localeID) }
+    public var locale: Locale { Locale(identifier: localeID) }
 }

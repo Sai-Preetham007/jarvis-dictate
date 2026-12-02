@@ -16,10 +16,10 @@ voiceid:
 	@test -f $(VOICE_MODEL) -a -f vendor/sherpa/lib/libsherpa-onnx-c-api.dylib || ./scripts/fetch-voiceid.sh
 
 app: voiceid
-	swift build -c release --product Jarvis
+	swift build -c release --product JarvisDictate
 	rm -rf $(APP)
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources $(APP)/Contents/Frameworks
-	cp .build/release/Jarvis $(APP)/Contents/MacOS/JarvisDictate
+	cp .build/release/JarvisDictate $(APP)/Contents/MacOS/JarvisDictate
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
 	cp $(VOICE_MODEL) $(APP)/Contents/Resources/voiceid.onnx
 	cp Resources/AppIcon.icns $(APP)/Contents/Resources/AppIcon.icns

@@ -3,12 +3,12 @@ import CoreGraphics
 
 /// Which key triggers dictation. Modifier-only keys work well: you can hold them
 /// without typing anything, like Claude Code's hold-to-talk.
-enum HotkeyChoice: String, CaseIterable, Identifiable {
+public enum HotkeyChoice: String, CaseIterable, Identifiable {
     case rightOption, rightCommand, rightControl, fn
 
-    var id: String { rawValue }
+    public var id: String { rawValue }
 
-    var title: String {
+    public var title: String {
         switch self {
         case .rightOption: return "Right ⌥ Option"
         case .rightCommand: return "Right ⌘ Command"

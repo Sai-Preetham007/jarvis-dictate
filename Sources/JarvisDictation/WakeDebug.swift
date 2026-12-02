@@ -5,7 +5,7 @@ import JarvisCore
 /// what the recognizer heard and when, whether "Hey Jarvis" matched, the voice-match
 /// score and how loud the microphone signal was. For diagnosing a wake phrase that
 /// doesn't trigger. Prints nothing (and costs nothing) unless that flag is given.
-enum WakeDebug {
+public enum WakeDebug {
     static let enabled = CommandLine.arguments.contains("--debug-wake")
     private static let start = Date()
 
@@ -42,12 +42,12 @@ enum WakeDebug {
     }()
     private static var saved = 0
 
-    struct SavedWake: Codable {
-        var ringStart: Double
-        var sampleRate: Double
-        var isFinal: Bool
-        var words: [Word]
-        struct Word: Codable { var text: String; var start: Double; var end: Double }
+    public struct SavedWake: Codable {
+        public var ringStart: Double
+        public var sampleRate: Double
+        public var isFinal: Bool
+        public var words: [Word]
+        public struct Word: Codable { public var text: String; public var start: Double; public var end: Double }
     }
 
     static func saveWake(ring: AudioRing, words: [TimedWord], isFinal: Bool) {

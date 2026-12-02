@@ -5,8 +5,8 @@ import JarvisCore
 
 /// Turns a clip of speech into a voiceprint (speaker embedding) using the bundled
 /// CAM++ model through sherpa-onnx. Runs fully on-device.
-final class SpeakerEmbedder {
-    static let shared: SpeakerEmbedder? = {
+public final class SpeakerEmbedder {
+    public static let shared: SpeakerEmbedder? = {
         guard let url = Bundle.main.url(forResource: "voiceid", withExtension: "onnx") else {
             NSLog("Jarvis: voice-ID model missing from the app bundle")
             return nil
@@ -16,7 +16,7 @@ final class SpeakerEmbedder {
 
     private let extractor: OpaquePointer
     private let lock = NSLock()
-    let dimension: Int
+    public let dimension: Int
 
     init?(modelPath: String) {
         var config = SherpaOnnxSpeakerEmbeddingExtractorConfig()
@@ -35,7 +35,7 @@ final class SpeakerEmbedder {
     deinit { SherpaOnnxDestroySpeakerEmbeddingExtractor(extractor) }
 
     /// Voiceprint of `samples` (mono, -1…1). Returns nil if the clip is too short.
-    func embed(_ samples: [Float], sampleRate: Double) -> [Float]? {
+    public func embed(_ samples: [Float], sampleRate: Double) -> [Float]? {
         guard samples.count > Int(sampleRate * 0.3) else { return nil }
         lock.lock()
         defer { lock.unlock() }
@@ -53,15 +53,18 @@ final class SpeakerEmbedder {
 }
 
 /// The owner's enrolled voice: several voiceprints of them saying "Hey Jarvis".
-struct VoiceProfile: Codable {
+public struct VoiceProfile: Codable {
     /// From the voice setup ("say Hey Jarvis five times").
-    var embeddings: [[Float]]
-    var created = Date()
+    public var embeddings: [[Float]]
+    public var created = Date()
+    public init(embeddings: [[Float]], created: Date = Date(), learned: [[Float]]? = nil) {
+        self.embeddings = embeddings; self.created = created; self.learned = learned
+    }
     /// Voiceprints of real "Hey Jarvis" that clearly passed the check, newest last.
     /// People say it more casually in daily use than in setup; learning from those
     /// keeps the match high (tested: 5/16 → 16/16 of the owner's real tries passing,
     /// other voices unchanged). Only these numbers are kept, never audio.
-    var learned: [[Float]]?
+    public var learned: [[Float]]?
 
     /// How many learned voiceprints to keep (the oldest are dropped).
     static let maxLearned = 20
@@ -69,9 +72,9 @@ struct VoiceProfile: Codable {
     /// score around 0.0–0.3, so they never get in.
     static let learnThreshold: Float = 0.50
 
-    var centroid: [Float] { VoiceMatch.centroid(embeddings + (learned ?? [])) }
+    public var centroid: [Float] { VoiceMatch.centroid(embeddings + (learned ?? [])) }
 
-    mutating func learn(_ embedding: [Float]) {
+    public mutating func learn(_ embedding: [Float]) {
         var all = learned ?? []
         all.append(embedding)
         if all.count > Self.maxLearned { all.removeFirst(all.count - Self.maxLearned) }
@@ -79,7 +82,7 @@ struct VoiceProfile: Codable {
     }
 
     /// Similarity of a new voiceprint to the owner (−1…1, higher = more alike).
-    func score(_ embedding: [Float]) -> Float {
+    public func score(_ embedding: [Float]) -> Float {
         VoiceMatch.cosine(centroid, embedding)
     }
 
@@ -92,12 +95,12 @@ struct VoiceProfile: Codable {
         return dir.appendingPathComponent("voiceprint.json")
     }
 
-    static func load() -> VoiceProfile? {
+    public static func load() -> VoiceProfile? {
         guard let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(VoiceProfile.self, from: data)
     }
 
-    func save() throws {
+    public func save() throws {
         try JSONEncoder().encode(self).write(to: Self.url, options: .atomic)
     }
 
@@ -132,8 +135,8 @@ final class ClipRecorder {
 }
 
 /// Reads an audio file as 16 kHz mono floats (for the command-line voice tests).
-enum AudioFileReader {
-    static func samples(_ url: URL) throws -> [Float] {
+public enum AudioFileReader {
+    public static func samples(_ url: URL) throws -> [Float] {
         let file = try AVAudioFile(forReading: url)
         let target = ClipRecorder.format
         guard let converter = AVAudioConverter(from: file.processingFormat, to: target),
@@ -154,8 +157,8 @@ enum AudioFileReader {
 
 /// Decides whether a "Hey Jarvis" was said by the owner, from the audio of just
 /// those words.
-enum VoiceGate {
-    enum Verdict {
+public enum VoiceGate {
+    public enum Verdict {
         case owner(Float)
         case stranger(Float)
         /// Couldn't check (no clear audio, or the model is missing): let it through.
@@ -164,7 +167,7 @@ enum VoiceGate {
 
     /// The audio of the wake phrase: by word timestamps when available, otherwise
     /// the last moment before it was recognized.
-    static func wakeClip(ring: AudioRing, words: [TimedWord], window: Double = 1.1) -> [Float] {
+    public static func wakeClip(ring: AudioRing, words: [TimedWord], window: Double = 1.1) -> [Float] {
         let clip: [Float]
         if let r = WakePhrase.timeRange(in: words, window: window), r.end > r.start {
             clip = ring.slice(from: r.start - 0.15, to: r.end + 0.15)
@@ -175,7 +178,7 @@ enum VoiceGate {
         return trimmed.count > Int(ring.sampleRate * 0.3) ? trimmed : clip
     }
 
-    static func check(ring: AudioRing?, words: [TimedWord], profile: VoiceProfile, threshold: Float) -> Verdict {
+    public static func check(ring: AudioRing?, words: [TimedWord], profile: VoiceProfile, threshold: Float) -> Verdict {
         checkAndEmbed(ring: ring, words: words, profile: profile, threshold: threshold).verdict
     }
 
@@ -192,10 +195,10 @@ enum VoiceGate {
 }
 
 /// How sure Jarvis must be that it's you before "Hey Jarvis" starts dictation.
-enum VoiceStrictness: String, CaseIterable, Identifiable {
+public enum VoiceStrictness: String, CaseIterable, Identifiable {
     case relaxed, balanced, strict
-    var id: String { rawValue }
-    var title: String {
+    public var id: String { rawValue }
+    public var title: String {
         switch self {
         case .relaxed: return "Relaxed"
         case .balanced: return "Balanced"
@@ -203,7 +206,7 @@ enum VoiceStrictness: String, CaseIterable, Identifiable {
         }
     }
     /// Minimum similarity to the owner's voiceprint (cosine, 0…1).
-    var threshold: Float {
+    public var threshold: Float {
         switch self {
         case .relaxed: return 0.40
         case .balanced: return 0.50

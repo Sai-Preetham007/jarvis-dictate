@@ -8,10 +8,12 @@ import Speech
 /// Audio chunks go in while you talk. Volatile (interim) results come back almost
 /// immediately and are later replaced by final results. Everything runs locally,
 /// with no account, subscription or network needed after the one-time model download.
-final class SpeechEngine {
+public final class SpeechEngine {
     /// (text, isFinal, words with their audio timestamps). Delivered on the main actor.
-    var onResult: ((String, Bool, [TimedWord]) -> Void)?
+    public var onResult: ((String, Bool, [TimedWord]) -> Void)?
     var onLevel: ((Float) -> Void)?
+
+    public init() {}
 
     private let audio = AudioCapture()
     private var analyzer: SpeechAnalyzer?
@@ -21,7 +23,7 @@ final class SpeechEngine {
     /// The last 10 s of exactly what the recognizer heard this session, on its own
     /// timeline, so the "Hey Jarvis" audio can be cut out and checked against the
     /// owner's voice.
-    private(set) var recentAudio: AudioRing?
+    public private(set) var recentAudio: AudioRing?
 
     private func makeTranscriber(_ locale: Locale) -> DictationTranscriber {
         DictationTranscriber(
@@ -50,13 +52,13 @@ final class SpeechEngine {
         return locale
     }
 
-    enum Source {
+    public enum Source {
         case microphone
         /// Debug/testing: stream a recording at real-time speed, as if it were spoken.
         case file(URL)
     }
 
-    func start(locale requested: Locale, source: Source = .microphone) async throws {
+    public func start(locale requested: Locale, source: Source = .microphone) async throws {
         let locale = try await prepare(locale: requested)
         let transcriber = makeTranscriber(locale)
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
@@ -122,7 +124,7 @@ final class SpeechEngine {
     }
 
     /// Stop listening, let the model finish the last words, and wait for the final text.
-    func stop() async {
+    public func stop() async {
         audio.stop()
         input?.finish()
         input = nil
@@ -149,7 +151,7 @@ final class SpeechEngine {
 
 /// Feeds an audio file into the recognizer in 100 ms chunks at real-time pace.
 /// Used by `Jarvis --transcribe-file <path>` to test streaming without a microphone.
-enum FileFeeder {
+public enum FileFeeder {
     static func stream(_ url: URL, as format: AVAudioFormat, onBuffer: @escaping (AVAudioPCMBuffer) -> Void) throws {
         let file = try AVAudioFile(forReading: url)
         let inFormat = file.processingFormat
@@ -174,7 +176,7 @@ enum FileFeeder {
     }
 
     /// Seconds of audio in a file.
-    static func duration(_ url: URL) -> Double {
+    public static func duration(_ url: URL) -> Double {
         guard let f = try? AVAudioFile(forReading: url) else { return 0 }
         return Double(f.length) / f.processingFormat.sampleRate
     }

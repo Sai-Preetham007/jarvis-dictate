@@ -4,8 +4,8 @@ import SwiftUI
 
 /// The floating "listening" pill near the bottom of the screen. It never takes focus,
 /// so your keystrokes keep going to the app you're dictating into.
-final class OverlayPanel: NSPanel {
-    init(controller: DictationController) {
+public final class OverlayPanel: NSPanel {
+    public init(controller: DictationController) {
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: 540, height: 70),
             styleMask: [.nonactivatingPanel, .borderless],
@@ -23,10 +23,10 @@ final class OverlayPanel: NSPanel {
         contentView = NSHostingView(rootView: OverlayView(controller: controller))
     }
 
-    override var canBecomeKey: Bool { false }
-    override var canBecomeMain: Bool { false }
+    public override var canBecomeKey: Bool { false }
+    public override var canBecomeMain: Bool { false }
 
-    func showAtBottomCenter() {
+    public func showAtBottomCenter() {
         let screen = NSScreen.screens.first { $0.frame.contains(NSEvent.mouseLocation) } ?? NSScreen.main
         guard let vf = screen?.visibleFrame else { return }
         setFrameOrigin(NSPoint(x: vf.midX - frame.width / 2, y: vf.minY + 48))
@@ -100,12 +100,12 @@ private struct LevelBars: View {
 
 /// The animated Jarvis logo: Resources/LogoLoop.webp, the same transparent loop the
 /// website uses, decoded once at overlay size.
-enum LogoLoop {
-    static let fps = 30.0
-    static let frames = load(maxPixelSize: 112) // 38 pt on a 2x/3x display
+public enum LogoLoop {
+    public static let fps = 30.0
+    public static let frames = load(maxPixelSize: 112) // 38 pt on a 2x/3x display
 
     /// Every `step`-th frame of the loop, scaled down to `maxPixelSize`.
-    static func load(maxPixelSize: Int, step: Int = 1) -> [CGImage] {
+    public static func load(maxPixelSize: Int, step: Int = 1) -> [CGImage] {
         guard let url = Bundle.main.url(forResource: "LogoLoop", withExtension: "webp"),
               let src = CGImageSourceCreateWithURL(url as CFURL, nil) else { return [] }
         let opts: [CFString: Any] = [
