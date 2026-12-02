@@ -327,6 +327,18 @@ enum DoubleTapTests {
         slow.down(at: 0); _ = slow.up(at: 0.1)
         slow.down(at: 0.6); expect(!slow.up(at: 0.7))          // gap 0.6 s > 0.45 s
     }
+    static func rejectedTapForgetsTheOneBefore() {
+        var t = DoubleTap()
+        t.down(at: 0); expect(!t.up(at: 0.1))                   // counted tap
+        t.down(at: 0.15); t.interrupt(); expect(!t.up(at: 0.2)) // ⌥ shortcut: rejected
+        t.down(at: 0.25); expect(!t.up(at: 0.3))                // 0.2 s after the first, but doesn't pair with it
+    }
+    static func firingStartsOver() {
+        var t = DoubleTap()
+        t.down(at: 0); expect(!t.up(at: 0.1))
+        t.down(at: 0.2); expect(t.up(at: 0.3))                  // fires
+        t.down(at: 0.35); expect(!t.up(at: 0.4))                // a third quick tap doesn't fire again
+    }
 }
 
 let suites: [(String, [() -> Void])] = [
@@ -339,7 +351,8 @@ let suites: [(String, [() -> Void])] = [
     ("Transcript", [TranscriptTests.volatileReplacesFinalAppends, TranscriptTests.noSpaceBeforePunctuation, TranscriptTests.trimsLeadingSpace]),
     ("Session", [SessionTests.commandStopsSooner]),
     ("Identity", [IdentityTests.foldersAndIDsNeverChange, IdentityTests.dictateStepsAsideForControl]),
-    ("DoubleTap", [DoubleTapTests.twoQuickTapsFire, DoubleTapTests.holdsAndShortcutsDontCount]),
+    ("DoubleTap", [DoubleTapTests.twoQuickTapsFire, DoubleTapTests.holdsAndShortcutsDontCount,
+                   DoubleTapTests.rejectedTapForgetsTheOneBefore, DoubleTapTests.firingStartsOver]),
     ("HotkeyGesture", [HotkeyGestureTests.holdIsPushToTalk, HotkeyGestureTests.tapTogglesOnThenOff, HotkeyGestureTests.modifierUseCancels, HotkeyGestureTests.typingWhileLatchedDoesNotCancel, HotkeyGestureTests.resetWhileHeldWaitsForRelease]),
 ]
 for (name, tests) in suites {
