@@ -1,0 +1,18 @@
+[package]
+name = "jarvis-core"
+version = "0.1.0"
+description = "Jarvis shared core: pure logic, no FFI, no ONNX, no OS APIs."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+regex = "=1.13.2"
+unicode-segmentation = "=1.13.3"
+unicode-normalization = "=0.1.26"
+
+[dev-dependencies]
+# arbitrary_precision keeps each recorded number's exact text, so floats from the
+# Swift trace are parsed straight to f32/f64 with no double rounding.
+serde_json = { version = "=1.0.154", features = ["arbitrary_precision"] }

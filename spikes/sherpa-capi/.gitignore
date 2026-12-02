@@ -1,0 +1,3 @@
+# Build outputs and the pinned cJSON fetched by `make` (never committed).
+build/
+third_party/

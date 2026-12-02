@@ -65,6 +65,7 @@ site:
 
 test: $(SHERPA_LOCAL)
 	swift run JarvisCoreChecks
+	cargo test --manifest-path core/Cargo.toml
 
 run: app
 	-pkill -x JarvisDictate
