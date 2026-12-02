@@ -31,6 +31,9 @@ public final class DictationController: ObservableObject {
     /// Listening paused (`togglePause`): no "Hey Jarvis" listening until resumed. The hotkey
     /// still works. Not remembered across launches.
     @Published public private(set) var userPaused = false
+    /// Jarvis Control is running, so this app is off: no hotkey, no "Hey Jarvis", no sessions.
+    /// Independent of `userPaused`. Set by `setDormant`.
+    @Published public private(set) var dormant = false
     /// The pause gestures (double-tap Right ⌥, ⌃⌥P) call `togglePause`. Off by default.
     public var pauseGestureEnabled: Bool {
         get { hotkey.pauseGestureEnabled }
@@ -135,8 +138,31 @@ public final class DictationController: ObservableObject {
 
     /// Attach the keyboard tap if it isn't already (no-op when it's running).
     public func restartHotkeyMonitor() {
+        if dormant {
+            if hotkeyActive { hotkeyActive = false }
+            return
+        }
         let active = hotkey.ensureRunning()
         if active != hotkeyActive { hotkeyActive = active }
+    }
+
+    /// Step aside for Jarvis Control (on) or come back when it has quit (off). On: end any
+    /// session, stop "Hey Jarvis" listening and detach the hotkey tap; the 2 s timer and the
+    /// menu then leave both alone. Off: re-attach the tap and re-arm if the settings say so.
+    public func setDormant(_ on: Bool) {
+        guard on != dormant else { return }
+        dormant = on
+        if on {
+            cancel()
+            disarm()
+            hotkey.stop()
+            gesture.reset()
+            hotkeyActive = false
+            status = ""
+        } else {
+            restartHotkeyMonitor()
+            rearmIfNeeded()
+        }
     }
 
     /// Download the speech model now, so the first dictation starts instantly.
@@ -186,7 +212,7 @@ public final class DictationController: ObservableObject {
     }
 
     private func rearmIfNeeded() {
-        guard settings.wakeWord, !wakePaused, !userPaused, state == .idle, armTask == nil, Permissions.allGranted else { return }
+        guard !dormant, settings.wakeWord, !wakePaused, !userPaused, state == .idle, armTask == nil, Permissions.allGranted else { return }
         state = .armed
         transcript = Transcript()
         cancelRequested = false
@@ -412,6 +438,7 @@ public final class DictationController: ObservableObject {
     // MARK: Dictation lifecycle
 
     func start() {
+        guard !dormant else { return }
         if state == .armed {
             // Hotkey pressed while listening for "Hey Jarvis": restart as a normal
             // hotkey session. The armed session is cancelled first to free the mic.

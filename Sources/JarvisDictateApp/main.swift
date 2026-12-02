@@ -15,6 +15,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var toggleItem: NSMenuItem!
     private var alwaysListenItem: NSMenuItem!
     private var bag = Set<AnyCancellable>()
+    private var coexistence: CoexistenceMonitor?
+    private static let dormantLine = "Off while Jarvis Control is running"
     private lazy var menuBarLogo = MenuBarLogo { [weak self] image in self?.statusItem.button?.image = image }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -32,6 +34,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .receive(on: RunLoop.main)
             .sink { [weak self] in self?.render($0) }
             .store(in: &bag)
+
+        controller.$dormant
+            .receive(on: RunLoop.main)
+            .sink { [weak self] dormant in
+                // The menu's first item is the status line; menuWillOpen restores the usual text.
+                if dormant { self?.statusItem.menu?.items.first?.title = Self.dormantLine }
+            }
+            .store(in: &bag)
+        // Steps aside while Jarvis Control runs (also if it is already running at login).
+        coexistence = CoexistenceMonitor(identity: .dictate) { [weak self] in self?.controller.setDormant($0) }
 
         NotificationCenter.default.addObserver(forName: .jarvisNeedsPermissions, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in
@@ -99,6 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let hint = controller.hotkeyActive
             ? "Hold \(settings.hotkey.title) to talk · tap to toggle" + (settings.wakeWord ? " · or say “Hey Jarvis”" : "")
             : "⚠️ Hotkey inactive: grant Accessibility in Settings…"
+        if controller.dormant { menu.items.first?.title = Self.dormantLine; return }
         menu.items.first?.title = controller.status.isEmpty ? hint : controller.status
     }
 
