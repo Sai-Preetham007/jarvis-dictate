@@ -50,8 +50,8 @@ Classes: **fix-now** (bug fix both apps need, applied in Task 1), **engine (Task
 - Toggles for command wake, ducking, follow-up picker, "Commands:" help text: **control-only (Task 11)**.
 
 ## TextInjector.swift
-- New `pasteToFrontApp(_:)` for voice commands: **control-only (Task 11)**.
-- `tapKey` changed from private to internal for commands: **control-only (Task 11)**.
+- New `pasteToFrontApp(_:)` for voice commands: **engine (Task 4)**. The design spec makes it public engine API for explicit commands.
+- `tapKey` changed from private to internal for commands: **engine (Task 4)**. Same reason: public engine API per the design spec (The engine boundary).
 
 ## VoiceID.swift
 - `VoiceProfile.url` uses `Brand.supportFolderName`: **engine (Task 4)**.
