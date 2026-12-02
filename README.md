@@ -1,6 +1,8 @@
 <p align="center"><img src="website/img/logo-loop.webp" width="160" alt="Jarvis logo"></p>
 
-# Jarvis
+# Jarvis Dictate
+
+Jarvis Dictate: voice typing for Mac. This repo also publishes the dictation engine (`JarvisDictation`, Rust `jarvis-core`) that Jarvis Control builds on. Commands, clicking and system control belong in [jarvis-control](https://github.com/Sai-Preetham007/jarvis-control).
 
 **Free, offline, streaming voice dictation for macOS.** Hold a key, talk, and the words appear
 *while you're speaking*, correcting themselves as you go. It works the same way as Claude
@@ -8,12 +10,12 @@ Code's voice dictation, but in every app, with no subscription, account, API key
 
 ## Download
 
-**[⬇ Download Jarvis for Mac (free)](https://github.com/Sai-Preetham007/jarvis/releases/latest/download/Jarvis.dmg)**
-· Version 1.1 · 40 MB · [Release notes](https://github.com/Sai-Preetham007/jarvis/releases/latest) · [Website](https://sai-preetham007.github.io/jarvis/)
+**[⬇ Download Jarvis Dictate for Mac (free)](https://github.com/Sai-Preetham007/jarvis-dictate/releases/latest/download/JarvisDictate.dmg)**
+· Version 1.3 · 40 MB · [Release notes](https://github.com/Sai-Preetham007/jarvis-dictate/releases/latest) · [Website](https://sai-preetham007.github.io/jarvis-dictate/)
 
 Requires a Mac with Apple silicon (M1 or later) and macOS 26 or later.
 
-1. Open **Jarvis.dmg** and drag **Jarvis** into **Applications**.
+1. Open **JarvisDictate.dmg** and drag **Jarvis** into **Applications**.
 2. Open Jarvis. **The first time**, macOS may say *"Apple could not verify Jarvis"*. Jarvis
    isn't registered with Apple yet, so confirm once: click **Done**, open **System Settings →
    Privacy & Security**, scroll down, click **Open Anyway** and confirm.
@@ -37,7 +39,8 @@ Requires a Mac with Apple silicon (M1 or later) and macOS 26 or later.
   transcript.
 - **Few dependencies:** plain Swift, AppKit and SwiftUI. It builds with just the Xcode
   Command Line Tools. The one add-on is the voice-ID engine: [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx)
-  and a 28 MB CAM++ speaker model, both Apache-2.0. `make` downloads them once into `vendor/`.
+  and a 28 MB CAM++ speaker model, both Apache-2.0. `make app` downloads the model once into `vendor/`;
+  the engine library comes from the `SherpaOnnx` XCFramework attached to each release.
 
 ## Build from source
 
@@ -47,11 +50,17 @@ Requirements:
 - Xcode Command Line Tools (`xcode-select --install`). The full Xcode app isn't needed.
 
 ```sh
-git clone <this repo> jarvis && cd jarvis
+git clone https://github.com/Sai-Preetham007/jarvis-dictate.git && cd jarvis-dictate
 make cert      # one time: local code-signing cert so macOS remembers permissions
+make app       # builds build/JarvisDictate.app
+make test      # unit checks
 make install   # builds, copies to /Applications, launches
-make dmg       # optional: build/Jarvis.dmg installer, as published in Releases
+make dmg       # optional: build/JarvisDictate.dmg installer, as published in Releases
 ```
+
+SwiftPM downloads the voice-ID XCFramework from the `v1.3.0` release. For engine work before
+that release exists, set `JARVIS_LOCAL_SHERPA=1` (for example `JARVIS_LOCAL_SHERPA=1 make test`):
+it builds the XCFramework from `vendor/` with `scripts/make-sherpa-xcframework.sh` instead.
 
 On first launch, grant three permissions (Jarvis → **Settings…** shows their status):
 
@@ -124,10 +133,10 @@ the keyboard.
 make test     # unit checks for diffing / transcript / hotkey / voice logic
 make icon     # rebuild the app icon and website icons from the Violet logo video (VIDEO=path.mp4)
 make run      # build + launch from ./build
-build/Jarvis.app/Contents/MacOS/Jarvis --transcribe-file speech.aiff   # test streaming without a mic
-build/Jarvis.app/Contents/MacOS/Jarvis --transcribe-file wake.aiff --enroll me1.aiff,me2.aiff   # + voice check
-build/Jarvis.app/Contents/MacOS/Jarvis --voice-score me1.aiff,me2.aiff other.aiff …            # raw match scores
-build/Jarvis.app/Contents/MacOS/Jarvis --snapshot shots/   # PNG of every welcome page, Settings tab and the overlay
+build/JarvisDictate.app/Contents/MacOS/JarvisDictate --transcribe-file speech.aiff   # test streaming without a mic
+build/JarvisDictate.app/Contents/MacOS/JarvisDictate --transcribe-file wake.aiff --enroll me1.aiff,me2.aiff   # + voice check
+build/JarvisDictate.app/Contents/MacOS/JarvisDictate --voice-score me1.aiff,me2.aiff other.aiff …            # raw match scores
+build/JarvisDictate.app/Contents/MacOS/JarvisDictate --snapshot shots/   # PNG of every welcome page, Settings tab and the overlay
 ```
 
 Make a test file with `say -o speech.aiff "hello jarvis, this is a test"`. The debug mode
@@ -143,22 +152,20 @@ Sources/
     StopPhrase.swift       "Stop Jarvis" / "Thanks Jarvis"
     SwitchPhrase.swift     "Switch typing to <app>"
     VoiceMatch.swift       voiceprint math + where "Hey Jarvis" was spoken
-  CSherpaOnnx/           module map for the sherpa-onnx C API (vendor/, fetched by make)
-  Jarvis/                the app
-    SpeechEngine.swift     SpeechAnalyzer + DictationTranscriber streaming
-    AudioCapture.swift     AVAudioEngine mic tap → recognizer format
-    HotkeyMonitor.swift    global modifier-key monitor
-    TextInjector.swift     CGEvent typing / clipboard paste
-    DictationController.swift  wires it all together
-    AudioRing.swift        last 10 s of recognizer audio, by timestamp
-    VoiceID.swift          speaker embeddings, voiceprint storage, the voice gate
-    VoiceEnrollment.swift  record / test / remove your voice
-    Onboarding.swift       first-launch welcome guide
-    Brand.swift            product copy, colors, buttons, cards
-    Snapshots.swift        --snapshot screenshots
-    OverlayPanel.swift, SettingsView.swift, Settings.swift, Permissions.swift, main.swift
+  JarvisDictation/       the dictation engine (a library product; speech, audio, typing, voice ID)
+  JarvisDictateApp/      the app: main, welcome guide, settings, snapshots
   JarvisCoreChecks/      `make test` runner
+core/                    Rust `jarvis-core`
+bench/  baseline/  spikes/  specs/   benchmarks, baselines, experiments and design notes
+scripts/                 build helpers (site, icon, voice-ID model, XCFramework)
+website/  docs/          website sources, and the generated GitHub Pages site
 ```
+
+## Building on the engine
+
+Jarvis Control uses this repo as a Swift package. Add it with
+`.package(url: "https://github.com/Sai-Preetham007/jarvis-dictate.git", from: "1.3.0")`
+and depend on the `JarvisDictation` product.
 
 ## How it works
 
