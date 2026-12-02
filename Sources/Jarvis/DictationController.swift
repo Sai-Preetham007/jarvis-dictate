@@ -69,7 +69,7 @@ final class DictationController: ObservableObject {
         injector.onHold = { [weak self] message in
             guard let self else { return }
             if let message { status = message }
-            else if status.hasPrefix("Holding your words") { status = "" }
+            else if status.hasPrefix("Holding your words") || status.hasPrefix("Click into a text box") { status = "" }
         }
 
         hotkey.choice = settings.hotkey
