@@ -13,8 +13,9 @@ import JarvisCore
 /// deleting the user's own text.
 @MainActor
 public final class TextInjector {
-    /// Marks our own events so the hotkey monitor can ignore them.
-    nonisolated static let eventMarker: Int64 = 0x4A41_5256 // "JARV"
+    /// Marks our own events so the hotkey monitor can ignore them. Synthetic events posted by apps
+    /// built on this engine should carry it too (set it as the event's `.eventSourceUserData`).
+    public nonisolated static let eventMarker: Int64 = 0x4A41_5256 // "JARV"
 
     /// The app text is being typed into.
     struct Target: Equatable {
