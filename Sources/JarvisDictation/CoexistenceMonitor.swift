@@ -17,15 +17,19 @@ public final class CoexistenceMonitor {
         self.onChange = onChange
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
-            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.evaluate() }
+            observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+                // On quit, runningApplications can still list the app for a moment: drop it by name too.
+                let gone = name == NSWorkspace.didTerminateApplicationNotification
+                    ? (note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier : nil
+                MainActor.assumeIsolated { self?.evaluate(excluding: gone) }
             })
         }
         evaluate()
     }
 
-    private func evaluate() {
-        let running = Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+    private func evaluate(excluding gone: String? = nil) {
+        var running = Set(NSWorkspace.shared.runningApplications.filter { !$0.isTerminated }.compactMap(\.bundleIdentifier))
+        if let gone { running.remove(gone) }
         let dormant = Coexistence.shouldBeDormant(identity, runningBundleIDs: running)
         guard dormant != last else { return }
         last = dormant

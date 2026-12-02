@@ -57,6 +57,8 @@ public final class DictationController: ObservableObject {
     private var feedbackTask: Task<Void, Never>?
     private var stopRequested = false
     private var cancelRequested = false
+    /// Whether a cancel requested while still `.starting` erases typed text (false: going dormant).
+    private var cancelErases = true
     private var lastSpeechAt: TimeInterval = 0
     private var dictationStartedAt: TimeInterval = 0
     private var armTask: Task<Void, Never>?
@@ -153,7 +155,7 @@ public final class DictationController: ObservableObject {
         guard on != dormant else { return }
         dormant = on
         if on {
-            cancel()
+            cancel(eraseTyped: false)
             disarm()
             hotkey.stop()
             gesture.reset()
@@ -216,6 +218,7 @@ public final class DictationController: ObservableObject {
         state = .armed
         transcript = Transcript()
         cancelRequested = false
+        cancelErases = true
         rejectedWakes = 0
         recheckOnFinal = false
         WakeDebug.log("ARMED: wake listening starting")
@@ -471,6 +474,7 @@ public final class DictationController: ObservableObject {
         stopRequested = false
         stopPhraseOutput = nil
         cancelRequested = false
+        cancelErases = true
         transcript = Transcript()
         consumed = 0
         injector.begin(target: TextInjector.frontmostTarget())
@@ -482,7 +486,7 @@ public final class DictationController: ObservableObject {
             do {
                 try await startEngine()
                 state = .listening
-                if cancelRequested { cancel() } else if stopRequested { stop() }
+                if cancelRequested { cancel(eraseTyped: cancelErases) } else if stopRequested { stop() }
             } catch {
                 status = error.localizedDescription
                 endSession()
@@ -502,7 +506,7 @@ public final class DictationController: ObservableObject {
         state = .finishing
         Task {
             await engine.stop()
-            commit()
+            if !dormant { commit() } // Control took over meanwhile: type nothing more
             endSession()
             state = .idle
             level = 0
@@ -513,9 +517,10 @@ public final class DictationController: ObservableObject {
     }
 
     /// The hotkey was used as an ordinary modifier: abandon, and erase anything typed.
-    private func cancel() {
+    /// `eraseTyped: false` (going dormant): abandon but leave the words already typed.
+    private func cancel(eraseTyped: Bool = true) {
         switch state {
-        case .starting: cancelRequested = true; return
+        case .starting: cancelRequested = true; cancelErases = eraseTyped; return
         case .listening: break
         default: return
         }
@@ -523,7 +528,7 @@ public final class DictationController: ObservableObject {
         state = .finishing
         Task {
             await engine.cancel()
-            if settings.insertMode == .live, mode == .dictation { injector.update(to: "") }
+            if eraseTyped, settings.insertMode == .live, mode == .dictation { injector.update(to: "") }
             endSession()
             transcript = Transcript()
             state = .idle
