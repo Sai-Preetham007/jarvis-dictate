@@ -1,11 +1,13 @@
 {
+  "home": "https://sai-preetham007.github.io/jarvis/",
   "dictate": {
     "name": "Jarvis Dictate",
     "repo": "https://github.com/Sai-Preetham007/jarvis-dictate",
     "version": "1.3",
     "tag": "v1.3.0",
     "dmg": "JarvisDictate.dmg",
-    "size": "40 MB"
+    "size": "40 MB",
+    "page": "https://sai-preetham007.github.io/jarvis-dictate/"
   },
   "control": {
     "name": "Jarvis Control",
