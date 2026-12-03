@@ -31,6 +31,26 @@ FONTS = [  # (family, weight, file)
 PRELOAD = ["instrument-sans-400.woff2", "instrument-sans-500.woff2"]  # hero text
 
 
+NAV_JS = """<script>
+// Mobile menu (.nav-toggle in the stylesheet): copies the nav links and the download button into a
+// panel under the bar. It closes on a link tap, on Escape and on a second tap of the button.
+(function () {
+  var nav = document.querySelector(".nav"), btn = nav && nav.querySelector(".nav-toggle");
+  if (!btn) return;
+  var panel = document.createElement("div"), inner = document.createElement("div");
+  panel.className = "nav-panel"; panel.id = "nav-panel"; panel.hidden = true; inner.className = "wrap";
+  nav.querySelectorAll(".nav-links a, .wrap > .btn").forEach(function (a) { inner.appendChild(a.cloneNode(true)); });
+  panel.appendChild(inner); nav.appendChild(panel);
+  function set(open) { btn.setAttribute("aria-expanded", String(open)); panel.hidden = !open; }
+  btn.hidden = false;
+  btn.addEventListener("click", function () { set(btn.getAttribute("aria-expanded") !== "true"); });
+  panel.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { set(false); btn.focus(); } });
+  window.matchMedia("(min-width: 901px)").addEventListener("change", function (e) { if (e.matches) set(false); });
+})();
+</script>"""
+
+
 def font_css(src_for):
     return "\n".join(
         f'@font-face {{ font-family: "{fam}"; font-style: normal; font-weight: {w}; '
@@ -75,6 +95,7 @@ def shell(head_part, title, desc, path, body, root):
 {head}</head>
 <body>
 {body}
+{NAV_JS}
 </body>
 </html>
 """, root)
@@ -116,7 +137,7 @@ def main():
 
     # --- Jarvis Dictate: docs/dictate/ (the voice-typing app) --------------------------
     (DOCS / "dictate" / "index.html").write_text(shell(
-        head_part, "Jarvis Dictate for Mac: Talk. It types.",
+        head_part, "Jarvis Dictate for Mac: talk, and it types in any app",
         "Free voice dictation for Mac. Talk, and your words appear in any app while you speak. "
         "Private, offline, and it answers only to your voice.", "dictate/", body_part, "../"))
 
