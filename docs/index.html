@@ -300,11 +300,44 @@ section { padding-block: var(--space-12); }
 .screens { display: grid; gap: var(--space-8); }
 @media (min-width: 900px) { .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
 .screens figure { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
-/* Real captures of the app's own window (its UI is violet; never recolored), framed like the hero's .window */
+/* The three setup steps, framed like the hero's .window */
 .shot { background: var(--card); border: 1px solid var(--hairline-strong); border-radius: 12px; overflow: hidden; }
 .shot img { width: 100%; height: auto; }
 .screens figcaption { display: grid; gap: var(--space-1); font-size: 0.875rem; line-height: 1.25rem; color: var(--text-2); max-width: 36rem; }
 .screens figcaption b { color: var(--text); font-weight: 500; }
+
+
+/* Setup screens, drawn in code in the site palette (the app's own window is lavender; these show its three steps) */
+.shot { container-type: inline-size; }
+.mock { aspect-ratio: 760 / 615; padding: 5cqw 6cqw; display: flex; flex-direction: column; font-size: 3.4cqw; line-height: 1.35; color: var(--text); background: var(--card); }
+.mock .dots { display: flex; gap: 1.4cqw; justify-content: center; margin-bottom: 4cqw; }
+.mock .dots i { width: 1.6cqw; height: 1.6cqw; border-radius: 1cqw; background: var(--hairline-strong); }
+.mock .dots i.on { width: 6cqw; background: var(--accent); }
+.mock h4 { margin: 0; font: 500 5.6cqw/1.1 var(--font); text-align: center; }
+.mock .sub { margin: 1.2cqw 0 0; color: var(--text-2); text-align: center; font-size: 3.2cqw; }
+.mock .rows { display: grid; gap: 2cqw; margin-top: 4cqw; }
+.mock .row { display: grid; gap: 0.4cqw; padding: 2.4cqw 3cqw; background: var(--raised); border: 1px solid var(--hairline); border-radius: 2.4cqw; }
+.mock .row b { font-weight: 500; }
+.mock .row span { color: var(--text-2); font-size: 2.9cqw; }
+.mock .btn-mock { margin-top: auto; align-self: flex-end; padding: 2.2cqw 4.4cqw; border-radius: 2.4cqw; background: var(--accent); color: var(--on-accent); font-weight: 500; font-size: 3.2cqw; }
+.mock .btn-ghost { margin-top: auto; padding: 2.2cqw 4.4cqw; border-radius: 2.4cqw; background: var(--raised); border: 1px solid var(--hairline-strong); font-size: 3.2cqw; }
+.mock .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+.mock .mic { width: 17cqw; height: 17cqw; margin: 4cqw auto 2.4cqw; border-radius: 50%; border: 0.5cqw solid var(--accent); display: grid; place-items: center; color: var(--accent); background: var(--page); }
+.mock .mic svg { width: 7cqw; height: 7cqw; }
+.mock .progress { display: flex; gap: 2cqw; justify-content: center; margin-bottom: 3cqw; }
+.mock .progress i { width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: var(--hairline-strong); }
+.mock .hint { text-align: center; color: var(--text-2); }
+.mock .small { text-align: center; color: var(--text-3); font-size: 2.6cqw; margin-top: 2cqw; }
+.mock .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; margin-top: 3cqw; align-items: start; }
+.mock ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 2cqw; font-size: 2.9cqw; }
+.mock ol li { display: grid; grid-template-columns: 4.4cqw 1fr; gap: 1.6cqw; }
+.mock ol .n { width: 4.4cqw; height: 4.4cqw; border-radius: 50%; background: var(--raised); border: 1px solid var(--hairline-strong); display: grid; place-items: center; font: 500 2.6cqw var(--mono); }
+.mock ol b { font-weight: 500; font-size: 3cqw; }
+.mock ol span { color: var(--text-2); display: block; }
+.mock .box { min-height: 28cqw; padding: 2.4cqw; border: 1px solid var(--accent); border-radius: 2.4cqw; color: var(--text-3); font-size: 2.8cqw; background: var(--page); }
+.mock .left { text-align: left; }
+.mock ol b { white-space: nowrap; }
+.mock { overflow: hidden; }
 
 /* Privacy facts: one panel, four figures */
 .facts { display: grid; }
@@ -537,15 +570,43 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8
       </div>
       <div class="screens">
         <figure>
-          <div class="shot"><img src="img/welcome-1-welcome.jpg" alt="Jarvis welcome screen explaining its three main features" width="760" height="615" loading="lazy" decoding="async"></div>
+          <div class="shot"><div class="mock" role="img" aria-label="Welcome screen: Meet Jarvis. Words appear as you speak, hands-free with Hey Jarvis, private by design.">
+            <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+            <h4>Meet Jarvis</h4><p class="sub">Real-time voice dictation for every app on your Mac.</p>
+            <div class="rows">
+              <div class="row"><b>Words appear as you speak</b><span>Streaming dictation into any app.</span></div>
+              <div class="row"><b>Hands-free with “Hey Jarvis”</b><span>Start by voice, finish with “Thanks Jarvis”.</span></div>
+              <div class="row"><b>Private by design</b><span>Runs entirely on your Mac. No account, no cloud.</span></div>
+            </div>
+          </div></div>
           <figcaption><b>Meet Jarvis</b>What it does, in one screen</figcaption>
         </figure>
         <figure>
-          <div class="shot"><img src="img/welcome-3-voice.jpg" alt="Voice setup screen with a microphone and five progress dots" width="760" height="615" loading="lazy" decoding="async"></div>
+          <div class="shot"><div class="mock" role="img" aria-label="Voice setup screen: say Hey Jarvis five times, with a microphone and five progress dots.">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+            <h4>Teach Jarvis your voice</h4><p class="sub">Say “Hey Jarvis” five times. After that, Jarvis wakes up only for you, not for colleagues, the TV or a video call.</p>
+            <div class="mic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+            <div class="progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+            <p class="hint">Press Start, then say “Hey Jarvis” each time the circle lights up.</p>
+            <div class="foot"><span class="btn-ghost">Back</span><span class="btn-mock">Start</span></div>
+            <p class="small">Your voiceprint is stored only on this Mac.</p>
+          </div></div>
           <figcaption><b>Teach it your voice</b>Say “Hey Jarvis” five times</figcaption>
         </figure>
         <figure>
-          <div class="shot"><img src="img/welcome-4-tryIt.jpg" alt="Try it screen with instructions and a text box to dictate into" width="760" height="615" loading="lazy" decoding="async"></div>
+          <div class="shot"><div class="mock" role="img" aria-label="Try it screen: steps for dictating, and a text box to dictate into.">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+            <h4 class="left">Try it now</h4><p class="sub left">Click the box on the right, then use either way to dictate.</p>
+            <div class="cols">
+              <ol>
+                <li><span class="n">1</span><div><b>Hold Right ⌥ and talk</b><span>Let go to finish, or tap to toggle.</span></div></li>
+                <li><span class="n">2</span><div><b>Say “Hey Jarvis, …”</b><span>Hands-free; what follows is typed.</span></div></li>
+                <li><span class="n">3</span><div><b>Say “Thanks Jarvis”</b><span>Finishes right away.</span></div></li>
+              </ol>
+              <div class="box">Click here, then try: “Hey Jarvis, remind me to send the report on Friday.”</div>
+            </div>
+            <div class="foot"><span class="btn-ghost">Back</span><span class="btn-mock">Continue</span></div>
+          </div></div>
           <figcaption><b>Try it right there</b>Dictate into a test box before you leave the guide</figcaption>
         </figure>
       </div>
