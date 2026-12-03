@@ -3,9 +3,9 @@
 
   python3 scripts/build-site.py [ARTIFACT_OUT]
 
-- docs/              GitHub Pages site: the landing page (both apps) and the Dictate page,
-                     fonts and images served next to them. (make site) The Control page
-                     and its command list live in the jarvis-control repo.
+- docs/              GitHub Pages site (sai-preetham007.github.io/jarvis-dictate/): the Jarvis
+                     Dictate page, fonts and images served next to it. (make site) The landing
+                     page lives in the jarvis repo, the Control page in jarvis-control.
 - ARTIFACT_OUT       optional: the same page as a fragment with the fonts embedded as
                      data URIs, for the claude.ai preview (it can't load files as fonts).
 """
@@ -113,6 +113,7 @@ def fill(text, apps):
             "PAGE": a.get("page", ""),
         }.items():
             text = text.replace("{{" + f"{K}_{ph}" + "}}", val)
+    text = text.replace("{{HOME_URL}}", apps["home"])
     assert "{{" not in text, "unfilled placeholder"
     return text
 
@@ -132,21 +133,20 @@ def main():
         shutil.rmtree(DOCS)
     (DOCS / "img").mkdir(parents=True)
     (DOCS / "fonts").mkdir()
-    (DOCS / "dictate").mkdir()
     (DOCS / ".nojekyll").write_text("")  # serve files as-is, no Jekyll build step
 
-    # --- Jarvis Dictate: docs/dictate/ (the voice-typing app) --------------------------
-    (DOCS / "dictate" / "index.html").write_text(shell(
+    # --- Jarvis Dictate: the site root ------------------------------------------------
+    (DOCS / "index.html").write_text(shell(
         head_part, "Jarvis Dictate for Mac: talk, and it types in any app",
         "Free voice dictation for Mac. Talk, and your words appear in any app while you speak. "
-        "Private, offline, and it answers only to your voice.", "dictate/", body_part, "../"))
+        "Private, offline, and it answers only to your voice.", "", body_part, ""))
 
-    # --- Landing page: docs/ (choose an app) -------------------------------------------
-    landing = fill((SRC / "landing.html").read_text(), apps)
-    (DOCS / "index.html").write_text(shell(
-        head_part, "Jarvis for Mac: voice typing and voice control",
-        "Two separate voice apps for Mac: Jarvis Dictate types what you say, Jarvis Control also runs your Mac by voice.",
-        "", landing, ""))
+    # The page used to live at /dictate/: keep that address working.
+    (DOCS / "dictate").mkdir()
+    (DOCS / "dictate" / "index.html").write_text(
+        '<!doctype html><meta charset="utf-8"><title>Jarvis Dictate</title>'
+        f'<meta http-equiv="refresh" content="0; url={SITE_URL}"><link rel="canonical" href="{SITE_URL}">'
+        f'<script>location.replace("{SITE_URL}")</script><a href="{SITE_URL}">Jarvis Dictate</a>')
 
     for f in (SRC / "img").iterdir():
         shutil.copy(f, DOCS / "img" / f.name)
