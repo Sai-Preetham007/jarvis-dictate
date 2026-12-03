@@ -158,6 +158,23 @@ section { padding-block: var(--space-12); }
 .nav-links a { white-space: nowrap; text-decoration: none; transition: color var(--dur-fast) var(--ease); }
 .nav-links a:hover { color: var(--text); }
 @media (max-width: 900px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
+/* Mobile menu: below 900px a quiet icon button opens a panel with the same links and the
+   download button. The script at the end of the page (NAV_JS in scripts/build-site.py) builds
+   the panel and shows the button; without script the nav stays as it was. Same on both sites. */
+.nav-toggle { display: none; place-items: center; width: 40px; height: 40px; margin-left: calc(-1 * var(--space-4)); margin-right: calc(-1 * var(--space-2)); padding: 0;
+  border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--text-2); cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.nav-toggle:hover, .nav-toggle[aria-expanded="true"] { background: var(--raised); color: var(--text); }
+.nav-toggle[aria-expanded="true"] { border-color: var(--hairline-strong); }
+.nav-toggle .ico-close, .nav-toggle[aria-expanded="true"] .ico-open { display: none; }
+.nav-toggle[aria-expanded="true"] .ico-close { display: inline; }
+.nav-panel { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100svh - var(--nav-h)); overflow-y: auto;
+  background: var(--page); border-bottom: 1px solid var(--hairline); box-shadow: var(--shadow-float); }
+.nav-panel .wrap { display: block; min-height: 0; padding-block: var(--space-2) var(--space-4); }
+.nav-panel a:not(.btn) { display: flex; align-items: center; min-height: 48px; color: var(--text); font-size: 1rem; text-decoration: none; border-bottom: 1px solid var(--hairline); }
+.nav-panel .btn { display: flex; width: 100%; height: 44px; margin: var(--space-4) 0 0; font-size: 1rem; }
+@media (max-width: 900px) { .nav-toggle { display: inline-grid; } }
+@media (min-width: 901px) { .nav-panel { display: none; } }
 
 /* Section heads */
 .section-head { display: grid; gap: var(--space-3); max-width: 44rem; margin-bottom: var(--space-10); }
@@ -260,8 +277,10 @@ section { padding-block: var(--space-12); }
 .screens { display: grid; gap: var(--space-8); }
 @media (min-width: 900px) { .screens { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); } }
 .screens figure { display: grid; gap: var(--space-4); align-content: start; min-width: 0; }
-.screens img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--hairline-strong); }
-.screens figcaption { display: grid; gap: var(--space-1); font-size: 0.9375rem; color: var(--text-2); }
+/* Real captures of the app's own window (its UI is violet; never recolored), framed like the hero's .window */
+.shot { background: var(--card); border: 1px solid var(--hairline-strong); border-radius: 12px; overflow: hidden; }
+.shot img { width: 100%; height: auto; }
+.screens figcaption { display: grid; gap: var(--space-1); font-size: 0.875rem; line-height: 1.25rem; color: var(--text-2); max-width: 36rem; }
 .screens figcaption b { color: var(--text); font-weight: 500; }
 
 /* Privacy facts: one panel, four figures */
@@ -364,6 +383,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8
       <a href="#faq">FAQ</a>
     </div>
     <a class="btn btn-secondary btn-sm" href="#pricing" data-buy>Download free</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-panel" aria-label="Menu" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="ico-open" d="M4 7h16M4 12h16M4 17h16"/><path class="ico-close" d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
 </nav>
 
@@ -491,15 +511,15 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8
       </div>
       <div class="screens">
         <figure>
-          <img src="img/welcome-1-welcome.jpg" alt="Jarvis welcome screen explaining its three main features" width="760" height="615" loading="lazy" decoding="async">
+          <div class="shot"><img src="img/welcome-1-welcome.jpg" alt="Jarvis welcome screen explaining its three main features" width="760" height="615" loading="lazy" decoding="async"></div>
           <figcaption><b>Meet Jarvis</b>What it does, in one screen</figcaption>
         </figure>
         <figure>
-          <img src="img/welcome-3-voice.jpg" alt="Voice setup screen with a microphone and five progress dots" width="760" height="615" loading="lazy" decoding="async">
+          <div class="shot"><img src="img/welcome-3-voice.jpg" alt="Voice setup screen with a microphone and five progress dots" width="760" height="615" loading="lazy" decoding="async"></div>
           <figcaption><b>Teach it your voice</b>Say “Hey Jarvis” five times</figcaption>
         </figure>
         <figure>
-          <img src="img/welcome-4-tryIt.jpg" alt="Try it screen with instructions and a text box to dictate into" width="760" height="615" loading="lazy" decoding="async">
+          <div class="shot"><img src="img/welcome-4-tryIt.jpg" alt="Try it screen with instructions and a text box to dictate into" width="760" height="615" loading="lazy" decoding="async"></div>
           <figcaption><b>Try it right there</b>Dictate into a test box before you leave the guide</figcaption>
         </figure>
       </div>
