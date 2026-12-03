@@ -1,71 +1,68 @@
 <nav class="nav" aria-label="Main"><div class="wrap">
-<a class="brand" href="./"><img src="img/icon-64.png" alt="" width="30" height="30">Jarvis</a>
+<a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Jarvis</a>
 <div class="nav-links"><a href="dictate/">Jarvis Dictate</a><a href="{{CONTROL_PAGE}}">Jarvis Control</a><a href="#compare">Compare</a></div>
-<a class="btn btn-primary" href="#apps">Choose your app</a></div></nav>
-<div class="bg" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="dots"></i></div>
+<a class="btn btn-secondary btn-sm" href="#apps">Choose your app</a></div></nav>
 <main id="top">
-<header class="hero" style="padding-bottom: clamp(2rem, 4vw, 3rem);"><div class="wrap">
-<div class="hero-copy">
-<div class="hero-brand">
-<div class="logo-stage in-hero" aria-hidden="true">
-<span class="logo-glow"></span>
-<picture><source srcset="img/logo-still.webp" media="(prefers-reduced-motion: reduce)"><img class="price-icon" src="img/logo-loop.webp" width="150" height="150" alt="" decoding="async"></picture>
-</div>
-<div class="hero-tags">
-<span class="listening" aria-hidden="true"><i><b></b><b></b><b></b><b></b><b></b></i>Voice AI · Listening</span>
-<span class="badge"><i></i>Two voice apps for macOS</span>
-</div>
-</div>
-<h1>Pick the Jarvis <span class="grad">you need.</span></h1>
+<header class="landing-hero"><div class="wrap">
+<p class="section-label">Two voice apps for macOS</p>
+<h1>Type by voice on your Mac, or run it by voice too</h1>
 <p class="lede">Jarvis comes as two separate apps. One only types what you say. The other also controls your Mac by voice. Install just the one you want: each has its own download, its own permissions and its own updates.</p>
-</div></div></header>
+</div></header>
 <section id="apps" style="padding-top: 0;"><div class="wrap">
-<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: clamp(1rem, 2.5vw, 2rem);">
-<article class="card">
-<span class="eyebrow">Voice typing</span>
-<h2 style="font-size: clamp(1.8rem, 3vw, 2.4rem); margin: .6rem 0 .8rem;">Jarvis Dictate</h2>
-<p class="lede" style="font-size: 1.05rem;">Talk and your words appear wherever your cursor is, in any app. Nothing else: it never opens apps or touches system settings.</p>
-<ul class="includes" style="margin: 1.4rem 0;">
-<li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Real-time dictation in every app</li>
-<li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Hold-to-talk or “Hey Jarvis”</li>
-<li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Answers only to your voice</li>
-<li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Fewest permissions: Microphone, Speech, Accessibility</li>
+<div class="product-grid">
+<article class="card product-card">
+<p class="section-label">Voice typing</p>
+<h2>Jarvis Dictate</h2>
+<dl class="sample" aria-label="Example">
+<dt>You say</dt><dd class="said">“Quick update, the build is ready”</dd>
+<dt>Typed</dt><dd>Quick update: the build is ready<span class="caret" aria-hidden="true"></span></dd>
+</dl>
+<p class="card-text">Talk and your words appear wherever your cursor is, in any app. Nothing else: it never opens apps or touches system settings.</p>
+<ul class="includes">
+<li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Real-time dictation in every app</li>
+<li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Hold-to-talk or “Hey Jarvis”</li>
+<li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Answers only to your voice</li>
+<li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Fewest permissions: Microphone, Speech, Accessibility</li>
 </ul>
-<div class="hero-ctas"><a class="btn btn-primary" href="{{DICTATE_DMG_URL}}">Download · v{{DICTATE_VERSION}}</a><a class="btn btn-ghost" href="dictate/">Learn more</a></div>
-<p class="req" style="margin-top:.9rem;">{{DICTATE_DMG}} · {{DICTATE_SIZE}} · Free</p>
+<div class="actions"><a class="btn btn-primary" href="{{DICTATE_DMG_URL}}">Download · v{{DICTATE_VERSION}}</a><a class="btn btn-secondary" href="dictate/">Learn more</a></div>
+<p class="meta">{{DICTATE_DMG}} · {{DICTATE_SIZE}} · Free</p>
 </article>
-<article class="card">
-<span class="eyebrow">Voice control</span>
-<h2 style="font-size: clamp(1.8rem, 3vw, 2.4rem); margin: .6rem 0 .8rem;">Jarvis Control</h2>
-<p class="lede" style="font-size: 1.05rem;">Everything Dictate does, plus “Hey Jarvis, open Spotify”: open apps, search the web, play videos and music, set the volume and more, hands-free.</p>
-<ul class="includes" style="margin: 1.4rem 0;">
-<li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Open and switch apps, tabs and windows</li>
-<li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Search, play music and video, set volume</li>
-<li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Quit, restart and shut down always ask first</li>
-<li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Needs more permissions, explained below</li>
+<article class="card product-card">
+<p class="section-label">Voice control</p>
+<h2>Jarvis Control</h2>
+<dl class="sample" aria-label="Example">
+<dt>You say</dt><dd class="said">“Hey Jarvis, open Spotify”</dd>
+<dt>Your Mac</dt><dd>Opens Spotify</dd>
+</dl>
+<p class="card-text">Everything Dictate does, plus “Hey Jarvis, open Spotify”: open apps, search the web, play videos and music, set the volume and more, hands-free.</p>
+<ul class="includes">
+<li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Open and switch apps, tabs and windows</li>
+<li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Search, play music and video, set volume</li>
+<li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Quit, restart and shut down always ask first</li>
+<li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Needs more permissions, explained below</li>
 </ul>
-<div class="hero-ctas"><a class="btn btn-primary" href="{{CONTROL_DMG_URL}}">Download · v{{CONTROL_VERSION}}</a><a class="btn btn-ghost" href="{{CONTROL_PAGE}}">Learn more</a></div>
-<p class="req" style="margin-top:.9rem;">{{CONTROL_DMG}} · {{CONTROL_SIZE}} · Free</p>
+<div class="actions"><a class="btn btn-primary" href="{{CONTROL_DMG_URL}}">Download · v{{CONTROL_VERSION}}</a><a class="btn btn-secondary" href="{{CONTROL_PAGE}}">Learn more</a></div>
+<p class="meta">{{CONTROL_DMG}} · {{CONTROL_SIZE}} · Free</p>
 </article>
 </div></div></section>
 <section id="compare" style="padding-top: 0;"><div class="wrap">
-<div class="head"><span class="eyebrow">Compare</span><h2>Which one is right for you?</h2>
+<div class="section-head"><p class="section-label">Compare</p><h2>Which one is right for you?</h2>
 <p class="lede">If you only want to type by voice, choose Jarvis Dictate and you never have to grant system-control permissions. Pick Jarvis Control when you also want to run your Mac by voice. They are separate apps, so installing one never changes the other.</p></div>
-<div class="card" style="overflow-x:auto;">
-<table style="width:100%; border-collapse: collapse; min-width: 560px; font-size: 1rem;">
-<thead><tr style="text-align:left; color: var(--lilac); font: 500 .78rem/1 var(--mono); letter-spacing:.12em; text-transform:uppercase;"><th style="padding:.8rem 0"></th><th>Jarvis Dictate</th><th>Jarvis Control</th></tr></thead>
-<tbody style="color: var(--muted);">
-<tr><td style="padding:.8rem 0; color: var(--ink);">Types what you say</td><td>Yes</td><td>Yes</td></tr>
-<tr><td style="padding:.8rem 0; color: var(--ink);">Opens apps, searches, plays media</td><td>No</td><td>Yes</td></tr>
-<tr><td style="padding:.8rem 0; color: var(--ink);">Volume and system actions by voice</td><td>No</td><td>Yes (risky ones ask first)</td></tr>
-<tr><td style="padding:.8rem 0; color: var(--ink);">Microphone and Speech Recognition</td><td>Yes</td><td>Yes</td></tr>
-<tr><td style="padding:.8rem 0; color: var(--ink);">Accessibility (typing, shortcut keys)</td><td>Yes</td><td>Yes</td></tr>
-<tr><td style="padding:.8rem 0; color: var(--ink);">Automation and Screen Recording</td><td>Never asked</td><td>Only for the features that need them</td></tr>
-<tr><td style="padding:.8rem 0; color: var(--ink);">Runs on your Mac, offline</td><td>Yes</td><td>Yes</td></tr>
-<tr><td style="padding:.8rem 0; color: var(--ink);">Updates</td><td>Its own versions</td><td>Its own versions</td></tr>
+<div class="card compare-card">
+<table class="compare">
+<thead><tr><th></th><th>Jarvis Dictate</th><th>Jarvis Control</th></tr></thead>
+<tbody>
+<tr><td>Types what you say</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Opens apps, searches, plays media</td><td>No</td><td>Yes</td></tr>
+<tr><td>Volume and system actions by voice</td><td>No</td><td>Yes (risky ones ask first)</td></tr>
+<tr><td>Microphone and Speech Recognition</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Accessibility (typing, shortcut keys)</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Automation and Screen Recording</td><td>Never asked</td><td>Only for the features that need them</td></tr>
+<tr><td>Runs on your Mac, offline</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Updates</td><td>Its own versions</td><td>Its own versions</td></tr>
 </tbody></table></div>
 </div></section>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol></svg>
 </main>
-<footer><div class="wrap"><a class="brand" href="./"><img src="img/icon-64.png" alt="" width="30" height="30">Jarvis</a>
+<footer><div class="wrap"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Jarvis</a>
 <span>© 2026 Jarvis. Speech recognition by Apple, on-device.</span></div></footer>

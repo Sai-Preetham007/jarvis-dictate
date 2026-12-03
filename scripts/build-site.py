@@ -22,15 +22,13 @@ DOCS = ROOT / "docs"
 SITE_URL = "https://sai-preetham007.github.io/jarvis-dictate/"
 
 FONTS = [  # (family, weight, file)
-    ("Familjen Grotesk", 600, "familjen-grotesk-600.woff2"),
-    ("Familjen Grotesk", 700, "familjen-grotesk-700.woff2"),
     ("Instrument Sans", 400, "instrument-sans-400.woff2"),
     ("Instrument Sans", 500, "instrument-sans-500.woff2"),
     ("Instrument Sans", 600, "instrument-sans-600.woff2"),
     ("IBM Plex Mono", 400, "ibm-plex-mono-400.woff2"),
     ("IBM Plex Mono", 500, "ibm-plex-mono-500.woff2"),
 ]
-PRELOAD = ["instrument-sans-400.woff2", "familjen-grotesk-700.woff2"]  # hero text
+PRELOAD = ["instrument-sans-400.woff2", "instrument-sans-500.woff2"]  # hero text
 
 
 def font_css(src_for):
@@ -61,7 +59,8 @@ def shell(head_part, title, desc, path, body, root):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="{esc(desc)}">
-<meta name="theme-color" content="#0E0D24">
+<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
