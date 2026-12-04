@@ -50,6 +50,9 @@ final class HotkeyMonitor {
     var onDown: ((Bool) -> Void)?
     var onUp: (() -> Void)?
     var onOtherKey: (() -> Void)?
+    /// You pressed Return or keypad Enter (not one of our own typed keys, not a key repeat)
+    /// while the hotkey was not held.
+    var onReturnKey: (() -> Void)?
     /// Double-tap Right ⌥ or ⌃⌥P: pause / resume. Only while `pauseGestureEnabled`.
     var onPauseKey: (() -> Void)?
     /// Off: neither pause gesture does anything, and ⌃⌥P is an ordinary shortcut.
@@ -129,13 +132,19 @@ final class HotkeyMonitor {
             pauseTap.interrupt()
             // ⌃⌥P (exactly Control + Option, nothing else held), ignoring key repeat.
             let f = event.flags
-            if pauseGestureEnabled, event.getIntegerValueField(.keyboardEventKeycode) == 35,
+            let code = event.getIntegerValueField(.keyboardEventKeycode)
+            if pauseGestureEnabled, code == 35,
                f.contains(.maskControl), f.contains(.maskAlternate), !f.contains(.maskCommand), !f.contains(.maskShift),
                event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
                 onPauseKey?()
                 return
             }
-            if isDown { onOtherKey?() }
+            if isDown {
+                onOtherKey?()
+            } else if code == 36 || code == 76, // kVK_Return, kVK_ANSI_KeypadEnter
+                      event.getIntegerValueField(.keyboardEventAutorepeat) == 0 {
+                onReturnKey?()
+            }
         case .flagsChanged:
             let code = event.getIntegerValueField(.keyboardEventKeycode)
             if code == 61 {
