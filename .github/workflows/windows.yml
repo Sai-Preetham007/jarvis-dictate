@@ -86,3 +86,11 @@ jobs:
             ../vendor/models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/test_wavs/0.wav \
             > "${{ runner.temp }}/transcribe.json"
           python jarvis-engine/tools/check_transcribe.py "${{ runner.temp }}/transcribe.json"
+
+      - name: Dictation demo (typed output and live-preview CPU cost)
+        working-directory: core
+        run: |
+          cargo run --release -q -p jarvis-dictation --bin jarvis-dictate-demo -- \
+            ../vendor/models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/test_wavs/0.wav --scenario hold
+          cargo run --release -q -p jarvis-dictation --bin jarvis-dictate-demo -- \
+            jarvis-dictation/tests/clips/stop-jarvis.wav --scenario stop-phrase
