@@ -17,3 +17,4 @@ bench/.venv/
 core/target/
 spikes/**/target/
 spikes/**/build/
+.vscode/
