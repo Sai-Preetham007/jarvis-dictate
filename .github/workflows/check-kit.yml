@@ -1,0 +1,99 @@
+name: windows-check-kit
+
+# Builds jarvis-windows-check.zip (Round 1 speech check for a real Windows laptop), then runs
+# the unzipped kit on this runner as the friend would, and fails unless report.txt is complete.
+#   gh workflow run windows-check-kit --ref windows      (needs the file on the default branch)
+#   gh run download <run-id> -n jarvis-windows-check
+# It also runs on pushes to `windows` that touch the kit, so it can be tested before it is on main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [windows]
+    paths:
+      - ".github/workflows/check-kit.yml"
+      - "core/jarvis-engine/**"
+      - "scripts/fetch-*.py"
+      - "scripts/_fetchlib.py"
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  kit:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Cache engine binaries
+        uses: actions/cache@v4
+        with:
+          path: vendor/engine
+          key: engine-windows-x64-${{ hashFiles('bench/runtime/*.lock.json', 'scripts/fetch-sherpa.py', 'scripts/_fetchlib.py') }}
+      - name: Cache models (Parakeet, Moonshine, VAD)
+        uses: actions/cache@v4
+        with:
+          path: vendor/models
+          key: models-all-${{ hashFiles('scripts/fetch-models.py', 'scripts/_fetchlib.py', 'bench/configs/parakeet-tdt-ctc-110m-int8.json', 'bench/configs/moonshine-v2-base-en-quantized.json') }}
+      - run: python -I scripts/fetch-sherpa.py
+      - run: python -I scripts/fetch-models.py
+
+      - name: Build jarvis-transcribe (release)
+        working-directory: core
+        run: cargo build --release -p jarvis-engine --bin jarvis-transcribe
+
+      - name: Assemble jarvis-windows-check.zip
+        run: |
+          K=jarvis-windows-check
+          mkdir -p "$K/models" "$K/clips"
+          cp core/target/release/jarvis-transcribe.exe vendor/engine/windows-x64/lib/*.dll "$K/"
+          cp core/jarvis-engine/kit/run-check.bat core/jarvis-engine/kit/README.txt "$K/"
+          cp core/jarvis-engine/check-clips/*.wav "$K/clips/"
+          cp vendor/models/silero_vad.onnx "$K/models/"
+          for d in vendor/models/sherpa-onnx-*; do
+            mkdir -p "$K/models/$(basename "$d")"
+            find "$d" -maxdepth 1 -type f -exec cp {} "$K/models/$(basename "$d")/" \;   # no test_wavs/
+          done
+          unix2dos "$K/run-check.bat" "$K/README.txt" 2>/dev/null || sed -i 's/$/\r/' "$K/run-check.bat" "$K/README.txt"
+          7z a -tzip -mx=5 jarvis-windows-check.zip "$K" > /dev/null
+          ls -l jarvis-windows-check.zip
+          7z l jarvis-windows-check.zip | tail -40
+
+      # Run the kit exactly as the friend will: unzip somewhere else and double-click
+      # run-check.bat. JARVIS_VENDOR_DIR points nowhere, so nothing can be borrowed from the
+      # repo checkout; whatever the kit lacks makes the run fail.
+      - name: Run the unzipped kit end to end
+        env:
+          JARVIS_CHECK_NO_PAUSE: "1"
+          JARVIS_VENDOR_DIR: C:\does-not-exist
+        run: |
+          rm -rf "$RUNNER_TEMP/friend" && mkdir -p "$RUNNER_TEMP/friend"
+          7z x jarvis-windows-check.zip -o"$RUNNER_TEMP/friend" > /dev/null
+          cd "$RUNNER_TEMP/friend/jarvis-windows-check"
+          cmd //c run-check.bat | tee run.log
+          grep -q "DONE" run.log
+          ls -l report.txt
+          test ! -s error.txt || { cat error.txt; false; }
+          cp report.txt "$GITHUB_WORKSPACE/report-from-ci.txt"
+      - name: Check report.txt
+        run: python core/jarvis-engine/tools/check_report.py report-from-ci.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-windows-check
+          path: jarvis-windows-check.zip
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: report-from-ci
+          path: report-from-ci.txt

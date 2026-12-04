@@ -4,8 +4,23 @@ pub fn peak_working_set_bytes() -> Option<u64> {
     imp::peak()
 }
 
+/// CPU time (user + kernel, all threads) this process has used so far, in seconds.
+pub fn process_cpu_seconds() -> Option<f64> {
+    imp::cpu_seconds()
+}
+
 #[cfg(unix)]
 mod imp {
+    pub fn cpu_seconds() -> Option<f64> {
+        // SAFETY: getrusage fills the struct we own.
+        let mut ru: libc::rusage = unsafe { std::mem::zeroed() };
+        if unsafe { libc::getrusage(libc::RUSAGE_SELF, &mut ru) } != 0 {
+            return None;
+        }
+        let tv = |t: libc::timeval| t.tv_sec as f64 + t.tv_usec as f64 / 1e6;
+        Some(tv(ru.ru_utime) + tv(ru.ru_stime))
+    }
+
     pub fn peak() -> Option<u64> {
         // SAFETY: getrusage fills the struct we own.
         let mut ru: libc::rusage = unsafe { std::mem::zeroed() };
@@ -38,14 +53,41 @@ mod imp {
         peak_pagefile_usage: usize,
     }
 
+    #[repr(C)]
+    #[derive(Clone, Copy, Default)]
+    struct FileTime {
+        low: u32,
+        high: u32,
+    }
+
     #[link(name = "kernel32")]
     extern "system" {
+        fn GetProcessTimes(
+            process: *mut core::ffi::c_void,
+            creation: *mut FileTime,
+            exit: *mut FileTime,
+            kernel: *mut FileTime,
+            user: *mut FileTime,
+        ) -> i32;
         fn GetCurrentProcess() -> *mut core::ffi::c_void;
         fn K32GetProcessMemoryInfo(
             process: *mut core::ffi::c_void,
             counters: *mut ProcessMemoryCounters,
             cb: u32,
         ) -> i32;
+    }
+
+    pub fn cpu_seconds() -> Option<f64> {
+        let (mut c, mut e, mut k, mut u) = (
+            FileTime::default(),
+            FileTime::default(),
+            FileTime::default(),
+            FileTime::default(),
+        );
+        // SAFETY: GetCurrentProcess returns a pseudo-handle; the FILETIMEs are ours.
+        let ok = unsafe { GetProcessTimes(GetCurrentProcess(), &mut c, &mut e, &mut k, &mut u) };
+        let ticks = |t: FileTime| ((u64::from(t.high) << 32) | u64::from(t.low)) as f64 / 1e7; // 100 ns units
+        (ok != 0).then(|| ticks(k) + ticks(u))
     }
 
     pub fn peak() -> Option<u64> {
@@ -69,6 +111,10 @@ mod imp {
 
 #[cfg(not(any(unix, windows)))]
 mod imp {
+    pub fn cpu_seconds() -> Option<f64> {
+        None
+    }
+
     pub fn peak() -> Option<u64> {
         None
     }

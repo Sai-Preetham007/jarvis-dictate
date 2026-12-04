@@ -18,20 +18,35 @@ fn vendor_dir() -> PathBuf {
     }
 }
 
-/// Where the sherpa-onnx libraries are: `$JARVIS_SHERPA_LIB_DIR`, else
+fn exe_dir() -> Option<PathBuf> {
+    std::env::current_exe()
+        .ok()?
+        .parent()
+        .map(Path::to_path_buf)
+}
+
+/// Where the sherpa-onnx libraries are: `$JARVIS_SHERPA_LIB_DIR`; else the folder of the
+/// running program if the libraries sit next to it (the Windows check kit); else
 /// `<vendor>/engine/<platform>/lib` (`$JARVIS_VENDOR_DIR`, default `<repo>/vendor`).
 pub fn default_lib_dir() -> PathBuf {
     match std::env::var_os("JARVIS_SHERPA_LIB_DIR") {
         Some(v) if !v.is_empty() => PathBuf::from(v),
-        _ => vendor_dir().join("engine").join(platform_dir()).join("lib"),
+        _ => match exe_dir() {
+            Some(d) if d.join(crate::engine::C_API).is_file() => d,
+            _ => vendor_dir().join("engine").join(platform_dir()).join("lib"),
+        },
     }
 }
 
-/// Where the models are: `$JARVIS_MODELS_DIR`, else `<vendor>/models`.
+/// Where the models are: `$JARVIS_MODELS_DIR`; else a `models` folder next to the running
+/// program (the check kit); else `<vendor>/models`.
 pub fn default_models_dir() -> PathBuf {
     match std::env::var_os("JARVIS_MODELS_DIR") {
         Some(v) if !v.is_empty() => PathBuf::from(v),
-        _ => vendor_dir().join("models"),
+        _ => match exe_dir().map(|d| d.join("models")) {
+            Some(d) if d.is_dir() => d,
+            _ => vendor_dir().join("models"),
+        },
     }
 }
 

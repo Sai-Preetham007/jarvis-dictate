@@ -8,15 +8,15 @@ use std::sync::Arc;
 pub const SHERPA_VERSION: &str = "2.0.3";
 
 #[cfg(windows)]
-const C_API: &str = "sherpa-onnx-c-api.dll";
+pub(crate) const C_API: &str = "sherpa-onnx-c-api.dll";
 #[cfg(windows)]
 const ONNXRUNTIME: &str = "onnxruntime.dll";
 #[cfg(target_os = "macos")]
-const C_API: &str = "libsherpa-onnx-c-api.dylib";
+pub(crate) const C_API: &str = "libsherpa-onnx-c-api.dylib";
 #[cfg(target_os = "macos")]
 const ONNXRUNTIME: &str = "libonnxruntime.dylib";
 #[cfg(not(any(windows, target_os = "macos")))]
-const C_API: &str = "libsherpa-onnx-c-api.so";
+pub(crate) const C_API: &str = "libsherpa-onnx-c-api.so";
 #[cfg(not(any(windows, target_os = "macos")))]
 const ONNXRUNTIME: &str = "libonnxruntime.so";
 

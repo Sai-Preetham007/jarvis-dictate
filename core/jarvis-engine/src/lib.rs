@@ -20,12 +20,14 @@ mod mem;
 mod offline;
 mod paths;
 mod pipeline;
+pub mod report;
+mod system;
 mod vad;
 mod wav;
 
 pub use engine::{Engine, SHERPA_VERSION};
 pub use error::{Error, Result};
-pub use mem::peak_working_set_bytes;
+pub use mem::{peak_working_set_bytes, process_cpu_seconds};
 pub use offline::{Model, OfflineConfig, OfflineRecognizer};
 pub use paths::{default_lib_dir, default_models_dir, platform_dir, ModelFiles};
 pub use pipeline::{transcribe, SegmentResult, Transcript};
