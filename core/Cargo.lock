@@ -34,6 +34,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "jarvis-dictation"
+version = "0.1.0"
+dependencies = [
+ "jarvis-core",
+ "jarvis-engine",
+]
+
+[[package]]
 name = "jarvis-engine"
 version = "0.1.0"
 dependencies = [

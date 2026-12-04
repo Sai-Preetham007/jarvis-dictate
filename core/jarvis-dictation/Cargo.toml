@@ -1,0 +1,16 @@
+[package]
+name = "jarvis-dictation"
+version = "0.1.0"
+description = "Jarvis dictation pipeline: the DictationController behaviour as a platform-free state machine."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+jarvis-core = { path = "../jarvis-core" }
+jarvis-engine = { path = "../jarvis-engine" }
+
+[[bin]]
+name = "jarvis-dictate-demo"
+path = "src/bin/jarvis-dictate-demo.rs"

@@ -850,6 +850,8 @@ pub struct SherpaOnnx {
     ),
     pub SherpaOnnxVoiceActivityDetectorEmpty:
         unsafe extern "C" fn(p: *const SherpaOnnxVoiceActivityDetector) -> i32,
+    pub SherpaOnnxVoiceActivityDetectorDetected:
+        unsafe extern "C" fn(p: *const SherpaOnnxVoiceActivityDetector) -> i32,
     pub SherpaOnnxVoiceActivityDetectorPop:
         unsafe extern "C" fn(p: *const SherpaOnnxVoiceActivityDetector),
     pub SherpaOnnxVoiceActivityDetectorFront:
@@ -919,6 +921,9 @@ impl SherpaOnnx {
         let SherpaOnnxVoiceActivityDetectorEmpty = __library
             .get(b"SherpaOnnxVoiceActivityDetectorEmpty\0")
             .map(|sym| *sym)?;
+        let SherpaOnnxVoiceActivityDetectorDetected = __library
+            .get(b"SherpaOnnxVoiceActivityDetectorDetected\0")
+            .map(|sym| *sym)?;
         let SherpaOnnxVoiceActivityDetectorPop = __library
             .get(b"SherpaOnnxVoiceActivityDetectorPop\0")
             .map(|sym| *sym)?;
@@ -952,6 +957,7 @@ impl SherpaOnnx {
             SherpaOnnxDestroyVoiceActivityDetector,
             SherpaOnnxVoiceActivityDetectorAcceptWaveform,
             SherpaOnnxVoiceActivityDetectorEmpty,
+            SherpaOnnxVoiceActivityDetectorDetected,
             SherpaOnnxVoiceActivityDetectorPop,
             SherpaOnnxVoiceActivityDetectorFront,
             SherpaOnnxDestroySpeechSegment,
@@ -1042,6 +1048,12 @@ impl SherpaOnnx {
         p: *const SherpaOnnxVoiceActivityDetector,
     ) -> i32 {
         (self.SherpaOnnxVoiceActivityDetectorEmpty)(p)
+    }
+    pub unsafe fn SherpaOnnxVoiceActivityDetectorDetected(
+        &self,
+        p: *const SherpaOnnxVoiceActivityDetector,
+    ) -> i32 {
+        (self.SherpaOnnxVoiceActivityDetectorDetected)(p)
     }
     pub unsafe fn SherpaOnnxVoiceActivityDetectorPop(
         &self,

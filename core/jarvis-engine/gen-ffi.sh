@@ -13,7 +13,7 @@ EXPECT_SHA256="$(cat header.sha256)"
 GOT="$(tr -d '\r' < "$HEADER" | shasum -a 256 | cut -d' ' -f1)"
 [ "$GOT" = "$EXPECT_SHA256" ] || { echo "c-api.h (CRLF-normalised) SHA-256 $GOT != header.sha256 $EXPECT_SHA256" >&2; exit 1; }
 
-FUNCS='SherpaOnnx(GetVersionStr|GetGitSha1|CreateVoiceActivityDetector|DestroyVoiceActivityDetector|VoiceActivityDetector(AcceptWaveform|Empty|Front|Pop|Flush|Reset)|DestroySpeechSegment|ReadWave|FreeWave|CreateOfflineRecognizer|DestroyOfflineRecognizer|CreateOfflineStream|DestroyOfflineStream|AcceptWaveformOffline|DecodeOfflineStream|GetOfflineStreamResult|DestroyOfflineRecognizerResult)'
+FUNCS='SherpaOnnx(GetVersionStr|GetGitSha1|CreateVoiceActivityDetector|DestroyVoiceActivityDetector|VoiceActivityDetector(AcceptWaveform|Empty|Front|Pop|Flush|Reset|Detected)|DestroySpeechSegment|ReadWave|FreeWave|CreateOfflineRecognizer|DestroyOfflineRecognizer|CreateOfflineStream|DestroyOfflineStream|AcceptWaveformOffline|DecodeOfflineStream|GetOfflineStreamResult|DestroyOfflineRecognizerResult)'
 bindgen "$HEADER" \
   --no-doc-comments --default-enum-style rust \
   --allowlist-function "$FUNCS" \

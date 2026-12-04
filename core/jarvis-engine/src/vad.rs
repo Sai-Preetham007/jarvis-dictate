@@ -146,6 +146,18 @@ impl Vad {
         out
     }
 
+    /// Whether the detector is inside speech right now (a segment is open and not yet
+    /// returned by [`Vad::take_segments`]). Used to find where live-preview audio starts.
+    pub fn is_speech_detected(&self) -> bool {
+        // SAFETY: `ptr` is live.
+        unsafe {
+            self.engine
+                .api
+                .SherpaOnnxVoiceActivityDetectorDetected(self.ptr)
+                != 0
+        }
+    }
+
     /// Forgets all buffered audio and state.
     pub fn reset(&mut self) {
         // SAFETY: `ptr` is live.
