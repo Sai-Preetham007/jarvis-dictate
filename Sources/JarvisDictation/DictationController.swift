@@ -79,6 +79,9 @@ public final class DictationController: ObservableObject {
     /// How many characters at the start of the dictation text already belong to earlier
     /// segments (before a "switch typing to …" command), so the new app gets only what follows.
     private var consumed = 0
+    /// Return / Enter ended this session (`returnPressed`): type nothing more. The app took the
+    /// key before we saw it, so the message may be sent and the box empty already.
+    private var typingFrozen = false
 
     /// Voice-started dictation ends after this much silence (Settings)…
     private var silenceToStop: TimeInterval { settings.silenceSeconds }
@@ -109,6 +112,7 @@ public final class DictationController: ObservableObject {
         hotkey.onUp = { [weak self] in MainActor.assumeIsolated { self?.apply(self?.gesture.keyUp(at: Self.now)) } }
         hotkey.onOtherKey = { [weak self] in MainActor.assumeIsolated { self?.apply(self?.gesture.otherKeyPressed()) } }
         hotkey.onPauseKey = { [weak self] in MainActor.assumeIsolated { self?.togglePause() } }
+        hotkey.onReturnKey = { [weak self] in MainActor.assumeIsolated { self?.returnPressed() } }
         restartHotkeyMonitor()
 
         // Every 2 s: retry the hotkey tap until permission is granted, and make sure
@@ -293,6 +297,7 @@ public final class DictationController: ObservableObject {
         stopRequested = false
         stopPhraseOutput = nil
         consumed = 0
+        typingFrozen = false
         injector.begin(target: TextInjector.frontmostTarget())
         dictationStartedAt = Self.now
         lastSpeechAt = Self.now
@@ -438,6 +443,19 @@ public final class DictationController: ObservableObject {
         }
     }
 
+    /// Return or Enter during live dictation: you've taken over (sent the message, started a
+    /// new line), so the session ends now, like "Thanks Jarvis", and nothing more is typed.
+    /// Words still being recognised are dropped rather than typed after your Return.
+    /// Paste-when-done mode has typed nothing yet, so there Return is ignored and your words
+    /// are pasted when you finish; a command session (Jarvis Control) types nothing either.
+    private func returnPressed() {
+        guard state == .starting || state == .listening, mode == .dictation, settings.insertMode == .live else { return }
+        typingFrozen = true
+        WakeDebug.log("Return pressed: dictation ended, nothing more typed")
+        gesture.reset()
+        stop()
+    }
+
     // MARK: Dictation lifecycle
 
     func start() {
@@ -454,9 +472,11 @@ public final class DictationController: ObservableObject {
                 await armTask?.value
                 await engine.cancel()
                 let releasedAlready = stopRequested // quick push-to-talk during the switch
+                let frozen = typingFrozen // Return pressed during the switch
                 state = .idle
                 start()
-                if releasedAlready { stopRequested = true }
+                if releasedAlready || frozen { stopRequested = true }
+                if frozen { typingFrozen = true }
             }
             return
         }
@@ -477,6 +497,7 @@ public final class DictationController: ObservableObject {
         cancelErases = true
         transcript = Transcript()
         consumed = 0
+        typingFrozen = false
         injector.begin(target: TextInjector.frontmostTarget())
         status = ""
         sound("Tink")
@@ -564,6 +585,7 @@ public final class DictationController: ObservableObject {
         case .armed:
             handleArmed(text: text, isFinal: isFinal, words: words)
         case .starting, .listening, .finishing:
+            guard !typingFrozen else { return }
             if debugSaveNextFinal, isFinal, let ring = engine.recentAudio {
                 debugSaveNextFinal = false
                 WakeDebug.saveWake(ring: ring, words: words, isFinal: true)
@@ -655,7 +677,7 @@ public final class DictationController: ObservableObject {
     }
 
     private func typeCurrent() {
-        if mode == .command { return }
+        if mode == .command || typingFrozen { return }
         if settings.insertMode == .live { injector.update(to: output()) }
     }
 
@@ -665,6 +687,7 @@ public final class DictationController: ObservableObject {
             delegate?.runCommand(text, trigger: trigger)
             return
         }
+        if typingFrozen { return }
         switch settings.insertMode {
         case .live: injector.update(to: text)
         case .pasteWhenDone: injector.paste(text)

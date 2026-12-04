@@ -28,8 +28,8 @@ Requires a Mac with Apple silicon (M1 or later) and macOS 26 or later.
 - **Hold to talk** (push-to-talk): hold **Right ⌥ Option**, speak, then release.
 - **Tap to toggle:** tap Right ⌥ once to start and tap again to stop.
 - **"Hey Jarvis" wake word:** say *"Hey Jarvis, …"* and whatever follows is typed. Say
-  **"Stop Jarvis"** or **"Thanks Jarvis"** to finish (the phrase isn't typed), or just stop
-  talking. It ends after the silence time set in Settings (default 3 s).
+  **"Stop Jarvis"** or **"Thanks Jarvis"** to finish (the phrase isn't typed), press
+  **Return**, or just stop talking. It ends after the silence time set in Settings (default 3 s).
 - **Only your voice:** record yourself saying "Hey Jarvis" five times during setup, and the
   wake word ignores everyone else. This is on-device speaker verification.
 - **Types into any app:** Terminal, Claude Code, VS Code, browsers, Slack, Notes and so on.
@@ -99,6 +99,7 @@ their own.
 | Right ⌥ + another key | treated as a normal ⌥ shortcut; dictation is cancelled |
 | Say **"Hey Jarvis, …"** | starts dictation hands-free |
 | Say **"Stop Jarvis"** / **"Thanks Jarvis"** | ends dictation now; the phrase isn't typed (works in hotkey mode too) |
+| Press **Return** / **Enter** | ends dictation (live typing): the Return goes to the app as usual (sends the message, new line) and nothing more is typed after it. Paste-when-done mode ignores it. Start again with Right ⌥ or "Hey Jarvis" |
 | Say **"Switch typing to Slack"** | dictation is locked to the app it started in, even if you click away; this moves it to another running app (and brings it forward). The phrase isn't typed. While the locked app isn't in front, your words wait and are typed when you return to it |
 | Stay quiet | voice-started dictation ends after the silence time (Settings: 2–12 s, default 3 s) |
 | Menu-bar mic → Start/Stop | same as tapping |
@@ -164,7 +165,7 @@ website/  docs/          website sources, and the generated GitHub Pages site
 ## Building on the engine
 
 Jarvis Control uses this repo as a Swift package. Add it with
-`.package(url: "https://github.com/Sai-Preetham007/jarvis-dictate.git", from: "1.3.0")`
+`.package(url: "https://github.com/Sai-Preetham007/jarvis-dictate.git", from: "1.4.0")`
 and depend on the `JarvisDictation` product.
 
 ## How it works
