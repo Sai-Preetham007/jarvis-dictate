@@ -19,7 +19,7 @@ SHERPA_XCFRAMEWORK := .build/artifacts/*/SherpaOnnx/SherpaOnnx.xcframework
 SHERPA_LOCAL       :=
 endif
 
-.PHONY: build app test run install uninstall cert clean voiceid icon dmg site
+.PHONY: win-check build app test run install uninstall cert clean voiceid icon dmg site
 
 build: app
 
@@ -66,6 +66,11 @@ site:
 test: $(SHERPA_LOCAL)
 	swift run JarvisCoreChecks
 	cargo test --manifest-path core/Cargo.toml
+
+# Type-check the Rust core for Windows from the Mac (needs: rustup target add
+# x86_64-pc-windows-msvc; cargo install cargo-xwin).
+win-check:
+	cd core && cargo xwin check --target x86_64-pc-windows-msvc --all-targets
 
 run: app
 	-pkill -x JarvisDictate
