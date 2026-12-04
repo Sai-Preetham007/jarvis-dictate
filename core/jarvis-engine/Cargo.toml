@@ -1,0 +1,22 @@
+[package]
+name = "jarvis-engine"
+version = "0.1.0"
+description = "Jarvis speech engine: safe Rust wrapper over the sherpa-onnx 2.0.3 C API (Silero VAD + offline ASR)."
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "jarvis_engine"
+
+[[bin]]
+name = "jarvis-transcribe"
+path = "src/bin/jarvis-transcribe.rs"
+
+[dependencies]
+libloading = "=0.9.1"
+serde_json = "=1.0.154"
+
+[target."cfg(unix)".dependencies]
+libc = "=0.2.191"

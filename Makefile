@@ -19,7 +19,7 @@ SHERPA_XCFRAMEWORK := .build/artifacts/*/SherpaOnnx/SherpaOnnx.xcframework
 SHERPA_LOCAL       :=
 endif
 
-.PHONY: win-check build app test run install uninstall cert clean voiceid icon dmg site
+.PHONY: win-check fetch-engine build app test run install uninstall cert clean voiceid icon dmg site
 
 build: app
 
@@ -71,6 +71,12 @@ test: $(SHERPA_LOCAL)
 # x86_64-pc-windows-msvc; cargo install cargo-xwin).
 win-check:
 	cd core && cargo xwin check --target x86_64-pc-windows-msvc --all-targets
+
+# Speech engine (jarvis-engine): the pinned sherpa-onnx 2.0.3 binaries for this platform
+# and the models, both hash-checked, into vendor/ (or $JARVIS_VENDOR_DIR).
+fetch-engine:
+	python3 -I scripts/fetch-sherpa.py
+	python3 -I scripts/fetch-models.py
 
 run: app
 	-pkill -x JarvisDictate

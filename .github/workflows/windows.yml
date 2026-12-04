@@ -8,6 +8,8 @@ on:
 
 env:
   CARGO_TERM_COLOR: always
+  # Missing engine files or a missing parity reference fail the tests instead of skipping them.
+  JARVIS_REQUIRE_ENGINE: "1"
 
 jobs:
   test:
@@ -19,8 +21,13 @@ jobs:
         include:
           - name: windows-x64
             os: windows-latest
+            engine_platform: windows-x64
           - name: macos-arm64
             os: macos-latest
+            engine_platform: macos-arm64
+    defaults:
+      run:
+        shell: bash
     steps:
       # Keep fixtures byte-identical on Windows (the golden replay compares exact text).
       - name: Disable CRLF conversion
@@ -32,9 +39,50 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: core
-      - run: cargo fmt --check
+      - name: cargo fmt --check
+        run: cargo fmt --check
         working-directory: core
-      - run: cargo clippy --all-targets -- -D warnings
+      - name: cargo clippy
+        run: cargo clippy --all-targets -- -D warnings
         working-directory: core
-      - run: cargo test
+
+      # --- speech engine: pinned sherpa-onnx 2.0.3 binaries + models (hash-checked) ---
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Cache engine binaries
+        uses: actions/cache@v4
+        with:
+          path: vendor/engine
+          key: engine-${{ matrix.engine_platform }}-${{ hashFiles('bench/runtime/*.lock.json', 'scripts/fetch-sherpa.py', 'scripts/_fetchlib.py') }}
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: vendor/models
+          key: models-${{ hashFiles('scripts/fetch-models.py', 'scripts/_fetchlib.py', 'bench/configs/parakeet-tdt-ctc-110m-int8.json') }}
+      - name: Fetch engine binaries
+        run: python -I scripts/fetch-sherpa.py
+      - name: Fetch models (Parakeet + Silero VAD)
+        run: python -I scripts/fetch-models.py --only parakeet,vad
+
+      # The same pipeline through the sherpa-onnx Python wheel, on this machine, for the parity test.
+      - name: Python reference transcripts
+        run: |
+          python -m pip install --require-hashes -r core/jarvis-engine/tools/requirements-${{ matrix.engine_platform }}.txt
+          T=vendor/models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/test_wavs
+          python core/jarvis-engine/tools/python_reference.py --models vendor/models --engine parakeet \
+            --out "${{ runner.temp }}/reference.json" "$T/0.wav" "$T/1.wav"
+
+      - name: cargo test (including parity with the Python wheel)
+        run: cargo test
         working-directory: core
+        env:
+          JARVIS_PARITY_REFERENCE: ${{ runner.temp }}/reference.json
+
+      - name: jarvis-transcribe on a sample clip
+        working-directory: core
+        run: |
+          cargo run --release -q -p jarvis-engine --bin jarvis-transcribe -- \
+            ../vendor/models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/test_wavs/0.wav \
+            > "${{ runner.temp }}/transcribe.json"
+          python jarvis-engine/tools/check_transcribe.py "${{ runner.temp }}/transcribe.json"

@@ -18,3 +18,5 @@ core/target/
 spikes/**/target/
 spikes/**/build/
 .vscode/
+/vendor-local/
+__pycache__/

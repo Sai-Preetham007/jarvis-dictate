@@ -1,0 +1,4 @@
+# CPython 3.13 wheels pinned by bench/runtime/sherpa-onnx-2.0.3-macos-arm64.lock.json.
+# Install with: pip install --require-hashes -r requirements-macos-arm64.txt
+sherpa-onnx==2.0.3 --hash=sha256:5d8794b2ce86b5bc76f7e8a09ed13c174be5241b5f0428de76843c2739799b40
+sherpa-onnx-core==2.0.3 --hash=sha256:ca19ab0ae8c78b9a0a987ebd1aa69b73e3b7490733646e831db46260dab85316

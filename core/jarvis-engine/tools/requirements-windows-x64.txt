@@ -1,0 +1,4 @@
+# CPython 3.13 wheels pinned by bench/runtime/sherpa-onnx-2.0.3-windows-x64.lock.json.
+# Install with: pip install --require-hashes -r requirements-windows-x64.txt
+sherpa-onnx==2.0.3 --hash=sha256:472329ad2f8ca5e2d0e517cba279d61c86c23729060920abe6a5816fb6e50fab
+sherpa-onnx-core==2.0.3 --hash=sha256:798ba3803b6461bac9eca5a7f3927f04e7a54173155e3f0479e6abd89bb4bc59
