@@ -1,0 +1,13 @@
+0	Well, I don't wish
+0	 to see it any
+28	 I don't wish to see it anymore, observed
+41	, I don't wish to see it anymore, observed Phoebe
+21	 more, observed Poebe
+0	 T turning away her
+18	turning away her eyes
+17	urning away her eyes
+0	 certainly
+9	is certainly very like
+0	 the old portrait
+39	It is certainly very like the old portrait.
+RESULT	Well, I don't wish to see it any more, observed Poebe turnurning away her eyes It is certainly very like the old portrait.

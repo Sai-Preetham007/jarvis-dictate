@@ -50,6 +50,12 @@ pub struct Settings {
     pub nothing_said_timeout: f64,
     /// Tap/hold boundary of the hotkey gesture.
     pub hold_threshold: f64,
+    /// Live mode: also type the in-progress guess and correct it in place (Backspace and
+    /// retype), as the Mac does. Off: type each phrase once it is final, so the target only
+    /// ever gets appended text. The overlay shows the guess either way ([`Controller::output`]).
+    /// Apps that handle synthetic Backspaces badly (Windows Notepad, browsers: Round 2) need
+    /// it off; the Windows app defaults to off.
+    pub type_interim: bool,
 }
 
 impl Default for Settings {
@@ -59,6 +65,7 @@ impl Default for Settings {
             silence_seconds: 3.0,
             nothing_said_timeout: 6.0,
             hold_threshold: jarvis_core::DEFAULT_HOLD_THRESHOLD,
+            type_interim: true,
         }
     }
 }
@@ -150,6 +157,16 @@ impl Controller {
         self.stop_phrase_output
             .clone()
             .unwrap_or_else(|| self.transcript.text())
+    }
+
+    /// What is typed into the target app right now: [`Controller::output`], or, with
+    /// `type_interim` off, only the final part of it (the guess still being spoken is left out).
+    pub fn typed_output(&self) -> String {
+        match &self.stop_phrase_output {
+            Some(kept) => kept.clone(),
+            None if self.settings.type_interim => self.transcript.text(),
+            None => self.transcript.finalized().to_string(),
+        }
     }
 
     /// Removes and returns the effects queued so far.
@@ -389,7 +406,7 @@ impl Controller {
         if self.typing_frozen || self.settings.insert_mode != InsertMode::Live {
             return;
         }
-        let out = self.output();
+        let out = self.typed_output();
         self.type_text(&out);
     }
 

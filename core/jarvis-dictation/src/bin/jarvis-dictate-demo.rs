@@ -7,7 +7,7 @@
 //! instead of live typing), `--no-preview`, `--engine parakeet|moonshine`, `--lib-dir`,
 //! `--models-dir`.
 
-use jarvis_dictation::testing::{FakeClock, ScreenSink, ScriptedEvents, WavAudio};
+use jarvis_dictation::testing::{FakeClock, ScreenSink, ScriptedEvents, Typed, WavAudio};
 use jarvis_dictation::{
     Clock, Dictation, EngineRecognizer, InputKind::*, InsertMode, NoOverlay, PreviewConfig,
     Settings, State, TextEdit, TextSink,
@@ -58,6 +58,11 @@ struct Args {
     engine: String,
     lib_dir: PathBuf,
     models_dir: PathBuf,
+    /// Type only final phrases (the Windows app's default since Round 2).
+    finals_only: bool,
+    /// Write the edits of the last scenario here, one per line: `<backspaces>\t<text>`, then
+    /// `RESULT\t<text>` (the typing test of jarvis-win-cli replays them into real apps).
+    edits_out: Option<PathBuf>,
 }
 
 fn parse() -> Result<Args, String> {
@@ -69,6 +74,8 @@ fn parse() -> Result<Args, String> {
         engine: "parakeet".into(),
         lib_dir: default_lib_dir(),
         models_dir: default_models_dir(),
+        finals_only: false,
+        edits_out: None,
     };
     let mut have_wav = false;
     let mut it = std::env::args().skip(1);
@@ -84,6 +91,10 @@ fn parse() -> Result<Args, String> {
                 }
             }
             "--paste" => a.paste = true,
+            "--finals-only" => a.finals_only = true,
+            "--edits-out" => {
+                a.edits_out = Some(it.next().ok_or("--edits-out needs a value")?.into())
+            }
             "--no-preview" => a.preview = false,
             "--engine" => a.engine = it.next().ok_or("--engine needs a value")?,
             "--lib-dir" => a.lib_dir = it.next().ok_or("--lib-dir needs a value")?.into(),
@@ -142,6 +153,7 @@ fn run(a: &Args) -> Result<(), jarvis_engine::Error> {
             } else {
                 InsertMode::Live
             },
+            type_interim: !a.finals_only,
             ..Settings::default()
         };
         let sink = PrintSink {
@@ -196,6 +208,18 @@ fn run(a: &Args) -> Result<(), jarvis_engine::Error> {
         let cpu = process_cpu_seconds().unwrap_or(0.0) - cpu0;
         let s = d.recognizer.stats();
         println!("  RESULT {:?}", screen.text());
+        if let Some(path) = &a.edits_out {
+            let mut out = String::new();
+            for t in screen.log() {
+                if let Typed::Edit { backspaces, insert } = t {
+                    out.push_str(&format!("{backspaces}\t{insert}\n"));
+                }
+            }
+            out.push_str(&format!("RESULT\t{}\n", screen.text()));
+            std::fs::write(path, out).map_err(|e| {
+                jarvis_engine::Error::Audio(format!("cannot write {}: {e}", path.display()))
+            })?;
+        }
         println!(
             "  session ended at {:.2}s (speech ended at {end:.2}s); {} edits, {} backspaces",
             ended_at.unwrap_or(f64::NAN),

@@ -7,6 +7,7 @@
 //!                [--lib-dir DIR] [--models-dir DIR]
 //! jarvis-win-cli --check              # hook, microphone and engine checks, then exit
 //! jarvis-win-cli --open-mic-settings  # Settings → Privacy & security → Microphone
+//! jarvis-win-cli --type-test <dir>     # replay recorded typing into Notepad and Edge (CI)
 //! ```
 //!
 //! Hold the hotkey to talk, or tap it to start and tap again to stop. Press another key with
@@ -271,6 +272,14 @@ mod app {
     }
 
     pub fn main() -> ExitCode {
+        let raw: Vec<String> = std::env::args().skip(1).collect();
+        if raw.first().map(String::as_str) == Some("--type-test") {
+            let dir = raw
+                .get(1)
+                .map(String::as_str)
+                .unwrap_or("jarvis-win/tests/fixtures");
+            return ExitCode::from(jarvis_win::typing_test::run(std::path::Path::new(dir)) as u8);
+        }
         let a = match parse() {
             Ok(a) => a,
             Err(e) => {

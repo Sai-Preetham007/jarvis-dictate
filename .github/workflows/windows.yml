@@ -110,3 +110,10 @@ jobs:
           path: core/target/release/jarvis-win-cli.exe
           if-no-files-found: error
           retention-days: 90
+      # Round 2: replay a recorded dictation's typing into real Notepad and Edge and read it back.
+      # Report-only until we know the runner's desktop allows it (it needs the foreground).
+      - name: Typing test (Notepad, Edge)
+        if: runner.os == 'Windows'
+        continue-on-error: true
+        working-directory: core
+        run: ./target/release/jarvis-win-cli.exe --type-test jarvis-win/tests/fixtures

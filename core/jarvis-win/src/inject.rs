@@ -120,6 +120,42 @@ pub fn batches(strokes: &[Stroke], max: usize) -> Vec<Range<usize>> {
     out
 }
 
+/// Pause after a run of Backspaces before typing text. Apps that take typed text through the
+/// Windows text-input layer (Windows 11 Notepad, browsers) can handle a Backspace after
+/// letters sent just after it, deleting the wrong characters (suspected cause of the garbled
+/// text in Round 2). Rare with finals-only typing, so the pause costs nothing in practice.
+pub const SETTLE_AFTER_BACKSPACES_MS: u64 = 30;
+/// Pause between two `SendInput` calls of text, so a slow app can keep up.
+pub const PAUSE_BETWEEN_BATCHES_MS: u64 = 4;
+
+/// The `SendInput` calls for some strokes, and how long to wait after each: Backspaces are
+/// sent on their own and given time to land before any text, and long text is paced.
+pub fn typing_plan(strokes: &[Stroke], max: usize) -> Vec<(Range<usize>, u64)> {
+    let backspaces = strokes
+        .iter()
+        .take_while(|s| **s == Stroke::Key(vk::BACK))
+        .count();
+    let mut plan: Vec<(Range<usize>, u64)> = Vec::new();
+    for r in batches(&strokes[..backspaces], max) {
+        plan.push((r, 0));
+    }
+    if let Some(last) = plan.last_mut() {
+        if backspaces < strokes.len() {
+            last.1 = SETTLE_AFTER_BACKSPACES_MS;
+        }
+    }
+    for r in batches(&strokes[backspaces..], max) {
+        plan.push((
+            r.start + backspaces..r.end + backspaces,
+            PAUSE_BETWEEN_BATCHES_MS,
+        ));
+    }
+    if let Some(last) = plan.last_mut() {
+        last.1 = 0; // nothing follows
+    }
+    plan
+}
+
 /// The modifiers checked before typing, left and right separately.
 pub const MODIFIERS: [u16; 8] = [
     vk::LSHIFT,
@@ -255,7 +291,9 @@ impl fmt::Display for TypeProblem {
 }
 
 #[cfg(windows)]
-pub use win::{copy_text, replay_alt_up, SendInputSink};
+pub use win::{
+    copy_text, read_clipboard_text, replay_alt_up, send_keys, set_pacing, SendInputSink,
+};
 
 #[cfg(windows)]
 mod win {
@@ -375,11 +413,37 @@ mod win {
     /// Each `SendInput` call starts by releasing whatever modifier is held right then. One
     /// call is atomic, but between calls a held hotkey's auto-repeat (Right Ctrl) can press
     /// the modifier again, and the next Backspace would become Ctrl+Backspace.
+    static PACING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+    /// Turns the pauses of [`typing_plan`] off: only for the typing test, to compare with
+    /// how alpha.1 typed.
+    pub fn set_pacing(on: bool) {
+        PACING.store(on, std::sync::atomic::Ordering::SeqCst);
+    }
+
+    /// Presses keys in the front app (the typing test's Ctrl+A, Ctrl+C, Delete).
+    pub fn send_keys(events: &[KeyEvent]) -> Result<(), TypeProblem> {
+        let mut all = release_held(&held_modifiers());
+        all.extend_from_slice(events);
+        send(&all)
+    }
+
     fn type_strokes(strokes: &[Stroke]) -> Result<(), TypeProblem> {
-        for r in batches(strokes, MAX_BATCH) {
+        if !PACING.load(std::sync::atomic::Ordering::SeqCst) {
+            for r in batches(strokes, MAX_BATCH) {
+                let mut events = release_held(&held_modifiers());
+                events.extend(strokes[r].iter().flat_map(|s| s.events()));
+                send(&events)?;
+            }
+            return Ok(());
+        }
+        for (r, pause_ms) in typing_plan(strokes, MAX_BATCH) {
             let mut events = release_held(&held_modifiers());
             events.extend(strokes[r].iter().flat_map(|s| s.events()));
             send(&events)?;
+            if pause_ms > 0 {
+                std::thread::sleep(std::time::Duration::from_millis(pause_ms));
+            }
         }
         Ok(())
     }
@@ -631,6 +695,29 @@ mod win {
             if f != 0 {
                 put(f, &0u32.to_le_bytes());
             }
+        }
+    }
+
+    /// The clipboard's text, if any (the typing test reads back what landed in the app).
+    pub fn read_clipboard_text() -> Option<String> {
+        let window = ClipWindow::new()?;
+        let _open = window.open()?;
+        // SAFETY: the clipboard is open; the handle is locked only while copied.
+        unsafe {
+            let h = GetClipboardData(CF_UNICODETEXT);
+            if h.is_null() {
+                return None;
+            }
+            let p = GlobalLock(h) as *const u16;
+            if p.is_null() {
+                return None;
+            }
+            let units = GlobalSize(h) / 2;
+            let slice = std::slice::from_raw_parts(p, units);
+            let end = slice.iter().position(|&u| u == 0).unwrap_or(units);
+            let text = String::from_utf16_lossy(&slice[..end]);
+            GlobalUnlock(h);
+            Some(text)
         }
     }
 
@@ -989,6 +1076,40 @@ mod tests {
         );
         let s = vec![Stroke::Char('a'); 64];
         assert_eq!(batches(&s, MAX_BATCH), vec![0..32, 32..64]);
+    }
+
+    #[test]
+    fn backspaces_go_alone_and_settle_before_text() {
+        let s = strokes(&edit(3, "hi there"));
+        let plan = typing_plan(&s, MAX_BATCH);
+        assert_eq!(plan[0], (0..3, SETTLE_AFTER_BACKSPACES_MS));
+        assert_eq!(plan[1], (3..s.len(), 0));
+        // Only text: one call, no pause. Only Backspaces: no pause after.
+        assert_eq!(
+            typing_plan(&strokes(&edit(0, "hi")), MAX_BATCH),
+            [(0..2, 0)]
+        );
+        assert_eq!(typing_plan(&strokes(&edit(4, "")), MAX_BATCH), [(0..4, 0)]);
+        assert!(typing_plan(&[], MAX_BATCH).is_empty());
+        // Long text is paced between calls and covers every stroke once.
+        let long = strokes(&edit(40, &"a".repeat(100)));
+        let plan = typing_plan(&long, MAX_BATCH);
+        let mut next = 0;
+        for (r, _) in &plan {
+            assert_eq!(r.start, next);
+            next = r.end;
+            let bs = long[r.clone()]
+                .iter()
+                .filter(|x| **x == Stroke::Key(vk::BACK))
+                .count();
+            assert!(
+                bs == 0 || bs == r.len(),
+                "never Backspaces and text in one call"
+            );
+        }
+        assert_eq!(next, long.len());
+        assert!(plan.iter().any(|(_, p)| *p == PAUSE_BETWEEN_BATCHES_MS));
+        assert_eq!(plan.last().unwrap().1, 0);
     }
 
     #[test]

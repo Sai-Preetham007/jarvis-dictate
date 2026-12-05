@@ -35,13 +35,23 @@ pub use win::*;
 
 #[cfg(windows)]
 mod win {
+    use windows_sys::core::BOOL;
     use windows_sys::Win32::Foundation::HWND;
+    use windows_sys::Win32::Foundation::{CloseHandle, LPARAM};
     use windows_sys::Win32::System::Threading::GetCurrentProcessId;
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
+        PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
+    };
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowThreadProcessId, IsWindow,
-        SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE,
-        HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_HIDE,
-        SW_SHOWNOACTIVATE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+        EnumWindows, GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowTextW,
+        GetWindowThreadProcessId, IsWindow, IsWindowVisible, SetForegroundWindow,
+        SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, HWND_TOPMOST, SWP_NOACTIVATE,
+        SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_HIDE, SW_RESTORE, SW_SHOWNOACTIVATE,
+        WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
     };
 
     fn h(hwnd: isize) -> HWND {
@@ -108,6 +118,94 @@ mod win {
             GetWindowThreadProcessId(fg, &mut pid);
             (pid != GetCurrentProcessId() && !is_shell_window(fg as isize)).then_some(fg as isize)
         }
+    }
+
+    /// The window in front (0 if none).
+    pub fn foreground() -> isize {
+        // SAFETY: no arguments.
+        unsafe { GetForegroundWindow() as isize }
+    }
+
+    pub fn title(hwnd: isize) -> String {
+        let mut buf = [0u16; 512];
+        // SAFETY: `buf` holds 512 u16s.
+        let n = unsafe { GetWindowTextW(h(hwnd), buf.as_mut_ptr(), buf.len() as i32) };
+        String::from_utf16_lossy(&buf[..n.max(0) as usize])
+    }
+
+    /// Full path of the program that owns the window ("C:\\Windows\\notepad.exe").
+    pub fn process_path(hwnd: isize) -> String {
+        // SAFETY: plain queries; the process handle is closed here.
+        unsafe {
+            let mut pid = 0;
+            GetWindowThreadProcessId(h(hwnd), &mut pid);
+            let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if p.is_null() {
+                return String::new();
+            }
+            let mut buf = [0u16; 1024];
+            let mut len = buf.len() as u32;
+            let ok = QueryFullProcessImageNameW(p, PROCESS_NAME_WIN32, buf.as_mut_ptr(), &mut len);
+            CloseHandle(p);
+            if ok == 0 {
+                return String::new();
+            }
+            String::from_utf16_lossy(&buf[..len as usize])
+        }
+    }
+
+    /// A visible top-level window whose title contains `part` (the typing test's targets).
+    pub fn find_window_titled(part: &str) -> Option<isize> {
+        struct Search<'a> {
+            part: &'a str,
+            found: isize,
+        }
+        unsafe extern "system" fn each(hwnd: HWND, lparam: LPARAM) -> BOOL {
+            // SAFETY: lparam is the `Search` below, alive for the whole EnumWindows call.
+            let s = unsafe { &mut *(lparam as *mut Search) };
+            // SAFETY: plain query.
+            if unsafe { IsWindowVisible(hwnd) } != 0 && title(hwnd as isize).contains(s.part) {
+                s.found = hwnd as isize;
+                return 0;
+            }
+            1
+        }
+        let mut s = Search { part, found: 0 };
+        // SAFETY: the callback only reads windows and writes `s`.
+        unsafe { EnumWindows(Some(each), &mut s as *mut Search as LPARAM) };
+        (s.found != 0).then_some(s.found)
+    }
+
+    /// Brings a window to the front for the typing test. Windows refuses this to background
+    /// processes, so a harmless key (the unassigned mask key) is pressed first, which counts
+    /// as input and lifts the lock. Returns whether it is in front afterwards.
+    pub fn bring_to_front(hwnd: isize) -> bool {
+        let key = |up: bool| INPUT {
+            r#type: INPUT_KEYBOARD,
+            Anonymous: INPUT_0 {
+                ki: KEYBDINPUT {
+                    wVk: crate::vk::MASK,
+                    wScan: 0,
+                    dwFlags: if up { KEYEVENTF_KEYUP } else { 0 },
+                    time: 0,
+                    dwExtraInfo: crate::EVENT_MARKER,
+                },
+            },
+        };
+        for _ in 0..20 {
+            // SAFETY: plain Win32 calls on a window handle; failures are harmless.
+            unsafe {
+                ShowWindow(h(hwnd), SW_RESTORE);
+                let inputs = [key(false), key(true)];
+                SendInput(2, inputs.as_ptr(), std::mem::size_of::<INPUT>() as i32);
+                SetForegroundWindow(h(hwnd));
+            }
+            std::thread::sleep(std::time::Duration::from_millis(150));
+            if foreground() == hwnd {
+                return true;
+            }
+        }
+        false
     }
 
     /// Brings a remembered window back to the front (after the tray menu took the focus).

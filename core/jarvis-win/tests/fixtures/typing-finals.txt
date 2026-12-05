@@ -1,0 +1,4 @@
+0	Well, I don't wish to see it any more, observed Poebe
+0	 turnurning away her eyes
+0	 It is certainly very like the old portrait.
+RESULT	Well, I don't wish to see it any more, observed Poebe turnurning away her eyes It is certainly very like the old portrait.

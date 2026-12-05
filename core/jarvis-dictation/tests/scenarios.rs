@@ -484,3 +484,133 @@ fn input_while_idle_or_finishing_is_ignored() {
     assert!(c.take_effects().is_empty());
     let _ = Trigger::Voice;
 }
+
+// ---------------------------------------------------------------- finals-only typing (Round 2)
+
+fn finals_only() -> Settings {
+    Settings {
+        type_interim: false,
+        ..Settings::default()
+    }
+}
+
+#[test]
+fn finals_only_types_each_phrase_once_with_no_backspaces() {
+    let (mut d, h) = rig_with(finals_only());
+    h.events.at(0.05, HotkeyDown).at(3.05, HotkeyUp);
+    h.rec
+        .say(0.35, "hello wor", false)
+        .say(0.55, "hello world", false)
+        .say(0.75, "Hello world.", true)
+        .say(1.25, "how are", false)
+        .say(1.45, "who are you", false)
+        .say(1.65, "How are you?", true)
+        .say(2.35, "see you", false)
+        .say(2.55, "See you soon.", true);
+    run_for(&mut d, 4.0, STEP);
+
+    assert_eq!(h.screen.text(), "Hello world. How are you? See you soon.");
+    assert_eq!(
+        h.screen.backspaces(),
+        0,
+        "the app only ever gets appended text"
+    );
+    assert_eq!(
+        h.screen.log(),
+        [
+            Typed::Edit {
+                backspaces: 0,
+                insert: "Hello world.".into()
+            },
+            Typed::Edit {
+                backspaces: 0,
+                insert: " How are you?".into()
+            },
+            Typed::Edit {
+                backspaces: 0,
+                insert: " See you soon.".into()
+            },
+        ]
+    );
+}
+
+#[test]
+fn finals_only_still_shows_the_guess_in_the_overlay_text() {
+    let (mut d, h) = rig_with(finals_only());
+    h.events.at(0.05, HotkeyDown);
+    h.rec
+        .say(0.35, "Buy milk.", true)
+        .say(0.75, "and eggs", false);
+    run_for(&mut d, 1.0, STEP);
+    assert_eq!(d.controller.output(), "Buy milk. and eggs");
+    assert_eq!(d.controller.typed_output(), "Buy milk.");
+    assert_eq!(h.screen.text(), "Buy milk.");
+}
+
+#[test]
+fn finals_only_types_the_last_words_when_the_session_ends() {
+    let (mut d, h) = rig_with(finals_only());
+    h.events.at(0.05, HotkeyDown).at(1.05, HotkeyUp);
+    h.rec
+        .say(0.35, "remind me", false)
+        .on_finish("Remind me to call Sam.", true);
+    run_for(&mut d, 2.0, STEP);
+    assert_eq!(h.screen.text(), "Remind me to call Sam.");
+    assert_eq!(h.screen.backspaces(), 0);
+}
+
+#[test]
+fn finals_only_stop_phrase_keeps_earlier_phrases_and_types_nothing_of_it() {
+    let (mut d, h) = rig_with(finals_only());
+    h.events.at(0.05, HotkeyDown);
+    h.rec
+        .say(0.35, "Buy milk tomorrow.", true)
+        .say(0.75, "and stop", false)
+        .say(0.95, "and stop Jarvis", false);
+    run_for(&mut d, 1.5, STEP);
+    assert_eq!(h.screen.text(), "Buy milk tomorrow. and");
+    assert_eq!(h.screen.backspaces(), 0);
+    assert_eq!(d.controller.state(), State::Idle);
+}
+
+#[test]
+fn finals_only_cancel_erases_only_what_was_typed() {
+    let (mut d, h) = rig_with(finals_only());
+    h.events
+        .at(0.05, HotkeyDown)
+        .at(0.95, OtherKey)
+        .at(1.05, HotkeyUp);
+    h.rec
+        .say(0.35, "Hello there.", true)
+        .say(0.65, "general", false);
+    run_for(&mut d, 2.0, STEP);
+    assert_eq!(h.screen.text(), "");
+    assert_eq!(h.screen.backspaces(), "Hello there.".len());
+}
+
+#[test]
+fn finals_only_return_drops_words_not_yet_final() {
+    let (mut d, h) = rig_with(finals_only());
+    h.events
+        .at(0.05, HotkeyDown)
+        .at(0.85, Return)
+        .at(2.0, HotkeyUp);
+    h.rec
+        .say(0.35, "Send this.", true)
+        .say(0.65, "and that", false)
+        .on_finish("and that too", true);
+    run_for(&mut d, 3.0, STEP);
+    assert_eq!(h.screen.text(), "Send this.");
+}
+
+#[test]
+fn finals_only_leaves_paste_mode_unchanged() {
+    let (mut d, h) = rig_with(Settings {
+        type_interim: false,
+        ..paste_settings()
+    });
+    h.events.at(0.05, HotkeyDown).at(1.55, HotkeyUp);
+    h.rec.say(0.35, "Send this.", true).say(1.05, "Now.", true);
+    run_for(&mut d, 2.5, STEP);
+    assert_eq!(h.screen.log(), [Typed::Paste("Send this. Now.".into())]);
+}
