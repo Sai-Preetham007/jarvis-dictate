@@ -50,3 +50,19 @@ jobs:
           path: windows/src-tauri/target/release/jarvis-dictate.exe
           if-no-files-found: error
           retention-days: 90
+      - name: Start the app once (--smoke) and check its log
+        run: |
+          timeout 90 ./windows/src-tauri/target/release/jarvis-dictate.exe --smoke
+          LOG="$APPDATA/Jarvis/logs/jarvis.log"
+          cat "$LOG"
+          grep -q "tray ready" "$LOG"
+          grep -q "smoke test done" "$LOG"
+      - name: Render the Settings, overlay and welcome pages (headless Edge)
+        run: ./windows/preview/render-ci.sh
+      - name: Upload page screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-dictate-screenshots-${{ github.sha }}
+          path: windows/preview/out/*.png
+          if-no-files-found: error
+          retention-days: 90

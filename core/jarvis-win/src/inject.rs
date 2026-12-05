@@ -255,7 +255,7 @@ impl fmt::Display for TypeProblem {
 }
 
 #[cfg(windows)]
-pub use win::{replay_alt_up, SendInputSink};
+pub use win::{copy_text, replay_alt_up, SendInputSink};
 
 #[cfg(windows)]
 mod win {
@@ -489,6 +489,12 @@ mod win {
             .map_or_else(fallback, str::to_string)
     }
 
+    /// A window of this process (the tray menu, Settings, the overlay).
+    pub(crate) fn is_own_window(hwnd: HWND) -> bool {
+        // SAFETY: no arguments.
+        process_of(hwnd) == unsafe { windows_sys::Win32::System::Threading::GetCurrentProcessId() }
+    }
+
     fn blocked_by_uipi(hwnd: HWND, own: u32) -> bool {
         let level = open_process(process_of(hwnd)).and_then(|p| integrity_level(p.0));
         uipi_blocks(own, level)
@@ -623,6 +629,18 @@ mod win {
         }
     }
 
+    /// Puts `text` on the clipboard (Copy diagnostics). Unlike paste mode it stays there.
+    pub fn copy_text(text: &str) -> Result<(), TypeProblem> {
+        let window = ClipWindow::new().ok_or(TypeProblem::ClipboardBusy)?;
+        let _open = window.open().ok_or(TypeProblem::ClipboardBusy)?;
+        // SAFETY: the clipboard is open and owned by `window`.
+        unsafe { EmptyClipboard() };
+        let units: Vec<u16> = text.encode_utf16().chain(Some(0)).collect();
+        let bytes: Vec<u8> = units.iter().flat_map(|u| u.to_le_bytes()).collect();
+        put(CF_UNICODETEXT, &bytes);
+        Ok(())
+    }
+
     /// Saves the clipboard, puts `text` on it, presses Ctrl+V and, 0.6 s later on another
     /// thread, puts the old content back unless something else was copied meanwhile.
     fn paste_now(text: &str) -> Result<(), TypeProblem> {
@@ -677,6 +695,9 @@ mod win {
         /// What should be there (the controller's view).
         desired: String,
         paste_pending: Option<String>,
+        /// The dictation started while Jarvis itself (or nothing) was in front: lock onto the
+        /// next other app that comes to the front.
+        lock_pending: bool,
         own_level: u32,
         problems: Vec<TypeProblem>,
         last_problem: Option<TypeProblem>,
@@ -696,6 +717,7 @@ mod win {
                 typed: String::new(),
                 desired: String::new(),
                 paste_pending: None,
+                lock_pending: false,
                 own_level: own_integrity_level(),
                 problems: Vec::new(),
                 last_problem: None,
@@ -732,6 +754,17 @@ mod win {
             let fg = foreground();
             if fg.is_null() {
                 return; // lock screen, UAC prompt or a window switch in progress: wait
+            }
+            if is_own_window(fg) {
+                // Jarvis's own tray menu or Settings: never type into those; wait for the
+                // app the words are for.
+                return;
+            }
+            if self.target.is_none() && self.lock_pending {
+                // Started from the tray: lock onto the first app that comes back in front.
+                self.target = Some(root(fg));
+                self.target_app = app_name(fg);
+                self.lock_pending = false;
             }
             if let Some(t) = self.target {
                 if root(fg) != t {
@@ -770,12 +803,10 @@ mod win {
     impl TextSink for SendInputSink {
         fn begin(&mut self) {
             let fg = foreground();
-            self.target = (!fg.is_null()).then(|| root(fg));
-            self.target_app = if fg.is_null() {
-                String::new()
-            } else {
-                app_name(fg)
-            };
+            let usable = !fg.is_null() && !is_own_window(fg);
+            self.target = usable.then(|| root(fg));
+            self.target_app = if usable { app_name(fg) } else { String::new() };
+            self.lock_pending = !usable;
             // Words still waiting from the last dictation are dropped: the Mac keeps them per
             // app; S06 can add that if it is missed.
             self.typed.clear();

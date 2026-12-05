@@ -1,0 +1,20 @@
+#!/bin/bash
+# CI (windows-latest): renders the pages with headless Edge, the Chromium engine WebView2 uses,
+# into windows/preview/out/. Same pages and demo data as render-mac.sh.
+set -euo pipefail
+cd "$(dirname "$0")"
+EDGE="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
+UI="file:///$(cygpath -m "$(cd ../ui && pwd)")"
+mkdir -p out
+OUT="$(cygpath -m "$(pwd)/out")"
+snap() {
+  "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
+    --virtual-time-budget=3000 --window-size="$3,$4" --screenshot="$OUT/$2" "$UI/$1" >/dev/null 2>&1
+  test -s "out/$2" && echo "out/$2"
+}
+snap "settings.html?demo" settings.png 600 1000
+snap "settings.html?demo&micblocked" settings-mic-blocked.png 600 300
+snap "overlay.html?demo&state=listening&text=Remind%20me%20to%20call%20the%20dentist%20on%20Thursday&level=0.7" overlay-listening.png 560 72
+snap "overlay.html?demo&state=starting&level=0" overlay-starting.png 560 72
+snap "overlay.html?demo&state=idle&message=Can%27t%20type%20into%20taskmgr.exe%3A%20it%20runs%20as%20administrator.%20Your%20words%20are%20kept%3B%20switch%20to%20another%20app." overlay-message.png 560 72
+snap "welcome.html" welcome.png 640 560

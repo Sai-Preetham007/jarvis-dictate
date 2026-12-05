@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "Settings, welcome guide and overlay: read and save settings, listen for dictation events.",
   "windows": ["overlay", "settings", "welcome"],
-  "permissions": ["core:default"]
+  "permissions": ["core:default", "core:window:allow-close"]
 }

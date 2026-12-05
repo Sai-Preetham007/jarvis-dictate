@@ -1,0 +1,58 @@
+/* Jarvis Dictate for Windows: shared styles. Fonts and colours from the website
+   (website/page.html): ink surfaces, macOS mic-in-use orange accent, Instrument Sans. */
+@font-face { font-family: "Instrument Sans"; font-weight: 400; font-display: swap; src: url(fonts/instrument-sans-400.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 500; font-display: swap; src: url(fonts/instrument-sans-500.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-display: swap; src: url(fonts/instrument-sans-600.woff2) format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  --page: #0b0d14;
+  --card: #11141c;
+  --raised: #1a1e28;
+  --raised-hover: #222734;
+  --text: #eef0f5;
+  --text-2: #a3a9b8;
+  --text-3: #7a8296;
+  --hairline: rgba(238, 240, 245, 0.08);
+  --hairline-strong: rgba(238, 240, 245, 0.14);
+  --accent: #ff9f0a;
+  --accent-hover: #ffb03b;
+  --on-accent: #0b0d14;
+  --accent-text: #ff9f0a;
+  --danger: #ff6b6b;
+  --ok: #3ddc97;
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --font: "Instrument Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --radius-key: 6px; --radius-control: 10px; --radius-card: 16px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --page: #f5f7fa; --card: #ffffff; --raised: #eceff4; --raised-hover: #e2e6ee;
+    --text: #111827; --text-2: #4b5565; --text-3: #6b7487;
+    --hairline: rgba(17, 24, 39, 0.08); --hairline-strong: rgba(17, 24, 39, 0.14);
+    --on-accent: #111827; --accent-text: #a35400; --danger: #c62828; --ok: #138a55;
+    --highlight: none;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Screenshots (?demo): draw the final state at once. */
+.demo *, .demo *::after { transition: none !important; animation: none !important; }
+html, body { margin: 0; }
+body { background: var(--page); color: var(--text); font: 400 14px/1.45 var(--font); -webkit-font-smoothing: antialiased; user-select: none; }
+h1, h2 { font-weight: 600; margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+
+.keycap { display: inline-block; font-weight: 600; font-size: 12px; line-height: 1; padding: 4px 7px 3px; border-radius: var(--radius-key);
+  background: var(--raised); border: 1px solid var(--hairline-strong); box-shadow: var(--highlight); white-space: nowrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--hairline-strong); background: var(--raised); box-shadow: var(--highlight); cursor: pointer; font-weight: 500; font-size: 13px;
+  transition: background 150ms var(--ease); }
+.btn:hover { background: var(--raised-hover); }
+.btn-primary { background: var(--accent); border-color: transparent; color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn:focus-visible, select:focus-visible, .switch input:focus-visible + span, .segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }

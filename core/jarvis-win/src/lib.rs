@@ -8,6 +8,8 @@
 //! * [`audio`]: WASAPI capture through `cpal`, resampled to 16 kHz mono, the
 //!   [`jarvis_dictation::AudioSource`].
 //! * [`mic_privacy`]: the Settings → Privacy → Microphone switches.
+//! * [`window`] and [`sound`]: for the app (S06): an overlay that never takes the focus, the
+//!   app that was in front before the tray menu, and the start/stop sounds.
 //!
 //! Each module keeps its decisions in pure code (key filtering, keystroke encoding and
 //! batching, resampling, the privacy rules) that compiles and is unit-tested on every
@@ -17,6 +19,8 @@ pub mod audio;
 pub mod hotkey;
 pub mod inject;
 pub mod mic_privacy;
+pub mod sound;
+pub mod window;
 
 use jarvis_dictation::Clock;
 use std::time::Instant;

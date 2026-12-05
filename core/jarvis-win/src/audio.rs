@@ -122,7 +122,7 @@ pub mod messages {
 }
 
 #[cfg(windows)]
-pub use win::{default_input_name, CpalAudio};
+pub use win::{default_input_name, input_device_names, CpalAudio};
 
 #[cfg(windows)]
 mod win {
@@ -149,6 +149,16 @@ mod win {
     pub fn default_input_name() -> Option<String> {
         let device = cpal::default_host().default_input_device()?;
         device.description().ok().map(|d| d.name().to_string())
+    }
+
+    /// The names of all microphones (for diagnostics).
+    pub fn input_device_names() -> Vec<String> {
+        let Ok(devices) = cpal::default_host().input_devices() else {
+            return Vec::new();
+        };
+        devices
+            .filter_map(|d| d.description().ok().map(|d| d.name().to_string()))
+            .collect()
     }
 
     /// The Windows [`AudioSource`]. Drain [`CpalAudio::take_problems`] for the overlay.

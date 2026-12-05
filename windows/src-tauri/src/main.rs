@@ -1,25 +1,448 @@
+//! Jarvis Dictate for Windows: the tray app. The dictation itself runs on its own thread
+//! (`dictation`); this file is the Tauri side: tray icon and menu, the Settings and Welcome
+//! windows, the overlay window, and the commands the pages call.
+
 // No console window in release builds.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::menu::{Menu, MenuItem};
+mod diagnostics;
+mod dictation;
+mod logs;
+mod settings;
+mod tray_icons;
+
+use dictation::{Command, OverlayView, TrayView, Ui};
+use logs::log;
+use serde::Serialize;
+use settings::{settings_path, AppSettings};
+use std::sync::mpsc::Sender;
+use std::sync::{Arc, Mutex};
+use tauri::image::Image;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::TrayIconBuilder;
+use tauri::{AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
+use tray_icons::TrayLook;
+
+const VERSION: &str = env!("CARGO_PKG_VERSION");
+const TRAY_ICON: &[u8] = include_bytes!("../icons/32x32.png");
+
+struct AppState {
+    tx: Mutex<Sender<Command>>,
+    settings: Mutex<AppSettings>,
+    engine_status: Arc<Mutex<String>>,
+}
+
+impl AppState {
+    fn send(&self, cmd: Command) {
+        if let Ok(tx) = self.tx.lock() {
+            let _ = tx.send(cmd);
+        }
+    }
+}
+
+// ------------------------------------------------------------------ commands for the pages
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct HotkeyOption {
+    id: String,
+    title: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct SettingsPage {
+    settings: AppSettings,
+    launch_at_login: bool,
+    hotkeys: Vec<HotkeyOption>,
+    silence_choices: Vec<f64>,
+    version: String,
+    engine_status: String,
+    mic_blocked: bool,
+    mic_message: String,
+}
+
+#[tauri::command]
+fn get_settings(app: AppHandle, state: tauri::State<'_, AppState>) -> SettingsPage {
+    let settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
+    let (mic_blocked, mic_message) = mic_access();
+    SettingsPage {
+        settings,
+        launch_at_login: app.autolaunch().is_enabled().unwrap_or(false),
+        hotkeys: jarvis_win::hotkey::HotkeyChoice::all()
+            .into_iter()
+            .map(|c| HotkeyOption {
+                id: c.id(),
+                title: c.title(),
+            })
+            .collect(),
+        silence_choices: settings::SILENCE_CHOICES.to_vec(),
+        version: VERSION.into(),
+        engine_status: state
+            .engine_status
+            .lock()
+            .map(|s| s.clone())
+            .unwrap_or_default(),
+        mic_blocked,
+        mic_message,
+    }
+}
+
+#[tauri::command]
+fn save_settings(
+    app: AppHandle,
+    state: tauri::State<'_, AppState>,
+    settings: AppSettings,
+    launch_at_login: bool,
+) -> Result<(), String> {
+    let settings = settings.normalized();
+    settings
+        .save(&settings_path())
+        .map_err(|e| format!("Couldn't save the settings: {e}"))?;
+    let autostart = app.autolaunch();
+    let was = autostart.is_enabled().unwrap_or(false);
+    if launch_at_login != was {
+        let r = if launch_at_login {
+            autostart.enable()
+        } else {
+            autostart.disable()
+        };
+        r.map_err(|e| format!("Couldn't change \"Open at login\": {e}"))?;
+        log(&format!("open at login: {launch_at_login}"));
+    }
+    if let Ok(mut s) = state.settings.lock() {
+        *s = settings.clone();
+    }
+    state.send(Command::Apply(settings));
+    Ok(())
+}
+
+#[tauri::command]
+fn open_mic_settings() {
+    #[cfg(windows)]
+    jarvis_win::mic_privacy::open_settings();
+}
+
+#[tauri::command]
+fn open_welcome(app: AppHandle) {
+    open_page(&app, "welcome");
+}
+
+#[tauri::command]
+fn copy_diagnostics(app: AppHandle, state: tauri::State<'_, AppState>) -> Result<(), String> {
+    copy_diagnostics_now(&app, &state)
+}
+
+fn mic_access() -> (bool, String) {
+    #[cfg(windows)]
+    {
+        let a = jarvis_win::mic_privacy::check();
+        (a.is_blocked(), a.message().to_string())
+    }
+    #[cfg(not(windows))]
+    {
+        (
+            false,
+            "Microphone access is checked on Windows only.".to_string(),
+        )
+    }
+}
+
+fn copy_diagnostics_now(app: &AppHandle, state: &AppState) -> Result<(), String> {
+    let settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
+    #[cfg(windows)]
+    let (microphones, default_microphone) = (
+        jarvis_win::audio::input_device_names(),
+        jarvis_win::audio::default_input_name(),
+    );
+    #[cfg(not(windows))]
+    let (microphones, default_microphone) = (Vec::new(), None);
+    let d = diagnostics::Diagnostics {
+        version: VERSION.into(),
+        settings_json: serde_json::to_string_pretty(&settings).unwrap_or_default(),
+        launch_at_login: app.autolaunch().is_enabled().ok(),
+        system: jarvis_engine::system_info(),
+        engine: state
+            .engine_status
+            .lock()
+            .map(|s| s.clone())
+            .unwrap_or_default(),
+        microphones,
+        default_microphone,
+        mic_access: mic_access().1,
+        log_lines: logs::tail(diagnostics::LOG_LINES),
+    };
+    let text = d.render();
+    #[cfg(windows)]
+    jarvis_win::inject::copy_text(&text).map_err(|e| e.to_string())?;
+    #[cfg(not(windows))]
+    println!("{text}");
+    log("diagnostics copied");
+    state.send(Command::Notice(
+        "Diagnostics copied. Paste them into your message.".into(),
+    ));
+    Ok(())
+}
+
+// ------------------------------------------------------------------ windows
+
+fn open_page(app: &AppHandle, label: &str) {
+    if let Some(w) = app.get_webview_window(label) {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+        return;
+    }
+    let (url, title, w, h) = match label {
+        "settings" => ("settings.html", "Jarvis Dictate Settings", 600.0, 720.0),
+        _ => ("welcome.html", "Welcome to Jarvis Dictate", 640.0, 560.0),
+    };
+    let built = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+        .title(title)
+        .inner_size(w, h)
+        .resizable(false)
+        .maximizable(false)
+        .center()
+        .build();
+    if let Err(e) = built {
+        log(&format!("couldn't open {label}: {e}"));
+    }
+}
+
+/// Native handle of a window, as `isize`.
+#[cfg(windows)]
+fn hwnd(w: &tauri::WebviewWindow) -> Option<isize> {
+    w.hwnd().ok().map(|h| h.0 as isize)
+}
+
+fn setup_overlay(app: &AppHandle) {
+    let Some(w) = app.get_webview_window("overlay") else {
+        return;
+    };
+    let _ = w.set_ignore_cursor_events(true);
+    #[cfg(windows)]
+    if let Some(h) = hwnd(&w) {
+        jarvis_win::window::make_overlay(h);
+    }
+}
+
+/// Bottom centre of the screen the mouse is on, 48 px above the taskbar (physical pixels).
+fn place_overlay(app: &AppHandle, w: &tauri::WebviewWindow) {
+    let monitor = app
+        .cursor_position()
+        .ok()
+        .and_then(|p| app.monitor_from_point(p.x, p.y).ok().flatten())
+        .or_else(|| app.primary_monitor().ok().flatten());
+    let (Some(m), Ok(size)) = (monitor, w.outer_size()) else {
+        return;
+    };
+    let area = m.work_area();
+    let margin = (48.0 * m.scale_factor()) as i32;
+    let x = area.position.x + (area.size.width as i32 - size.width as i32) / 2;
+    let y = area.position.y + area.size.height as i32 - size.height as i32 - margin;
+    let _ = w.set_position(tauri::PhysicalPosition::new(x, y));
+}
+
+// ------------------------------------------------------------------ the UI the dictation thread drives
+
+struct TauriUi {
+    app: AppHandle,
+    icons: Vec<(TrayLook, Image<'static>)>,
+    header: MenuItem<tauri::Wry>,
+    toggle: MenuItem<tauri::Wry>,
+    shown: Arc<Mutex<bool>>,
+}
+
+impl Ui for TauriUi {
+    fn overlay(&self, view: &OverlayView) {
+        let _ = self.app.emit_to("overlay", "overlay", view);
+        let visible = view.visible;
+        let Ok(mut shown) = self.shown.lock() else {
+            return;
+        };
+        if *shown == visible {
+            return;
+        }
+        *shown = visible;
+        let app = self.app.clone();
+        let _ = self.app.run_on_main_thread(move || {
+            let Some(w) = app.get_webview_window("overlay") else {
+                return;
+            };
+            if visible {
+                place_overlay(&app, &w);
+                #[cfg(windows)]
+                if let Some(h) = hwnd(&w) {
+                    jarvis_win::window::show_no_activate(h);
+                }
+                #[cfg(not(windows))]
+                let _ = w.show();
+            } else {
+                #[cfg(windows)]
+                if let Some(h) = hwnd(&w) {
+                    jarvis_win::window::hide(h);
+                }
+                #[cfg(not(windows))]
+                let _ = w.hide();
+            }
+        });
+    }
+
+    fn tray(&self, view: &TrayView) {
+        if let Some(tray) = self.app.tray_by_id("main") {
+            if let Some((_, icon)) = self.icons.iter().find(|(l, _)| *l == view.look) {
+                let _ = tray.set_icon(Some(icon.clone()));
+            }
+            let _ = tray.set_tooltip(Some(format!("Jarvis Dictate: {}", view.header)));
+        }
+        let _ = self.header.set_text(&view.header);
+        let _ = self.toggle.set_text(if view.active {
+            "Stop Dictation"
+        } else {
+            "Start Dictation"
+        });
+    }
+}
+
+fn tray_icons() -> Vec<(TrayLook, Image<'static>)> {
+    let Ok(base) = Image::from_bytes(TRAY_ICON) else {
+        return Vec::new();
+    };
+    [TrayLook::Idle, TrayLook::Listening, TrayLook::Dictating]
+        .into_iter()
+        .map(|look| {
+            let mut rgba = base.rgba().to_vec();
+            tray_icons::apply(&mut rgba, base.width(), base.height(), look);
+            (look, Image::new_owned(rgba, base.width(), base.height()))
+        })
+        .collect()
+}
 
 fn main() {
+    let smoke = std::env::args().any(|a| a == "--smoke");
+    let data = settings::data_dir();
+    let _ = logs::init(&data.join("logs"));
+    log(&format!("Jarvis Dictate {VERSION} starting"));
+    let settings = AppSettings::load(&settings_path());
+
     tauri::Builder::default()
-        .setup(|app| {
+        // First: a second launch just opens Settings in the running app.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            open_page(app, "settings");
+        }))
+        .plugin(tauri_plugin_autostart::init(
+            MacosLauncher::LaunchAgent,
+            Some(vec!["--autostart"]),
+        ))
+        .invoke_handler(tauri::generate_handler![
+            get_settings,
+            save_settings,
+            open_mic_settings,
+            open_welcome,
+            copy_diagnostics
+        ])
+        .setup(move |app| {
+            let handle = app.handle().clone();
+            setup_overlay(&handle);
+
+            let header = MenuItem::with_id(app, "header", "Getting ready…", false, None::<&str>)?;
+            let toggle = MenuItem::with_id(app, "toggle", "Start Dictation", true, None::<&str>)?;
+            let open_settings =
+                MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
+            let welcome = MenuItem::with_id(app, "welcome", "Welcome Guide…", true, None::<&str>)?;
+            let diagnostics =
+                MenuItem::with_id(app, "diagnostics", "Copy Diagnostics", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit Jarvis", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&quit])?;
-            TrayIconBuilder::with_id("main")
-                .icon(app.default_window_icon().cloned().expect("icon"))
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &header,
+                    &toggle,
+                    &PredefinedMenuItem::separator(app)?,
+                    &open_settings,
+                    &welcome,
+                    &diagnostics,
+                    &PredefinedMenuItem::separator(app)?,
+                    &quit,
+                ],
+            )?;
+            let icons = tray_icons();
+            let first = icons
+                .iter()
+                .find(|(l, _)| *l == TrayLook::Idle)
+                .map(|(_, i)| i.clone())
+                .or_else(|| app.default_window_icon().cloned());
+            let mut tray = TrayIconBuilder::with_id("main")
+                .tooltip("Jarvis Dictate")
                 .menu(&menu)
+                .show_menu_on_left_click(true)
                 .on_menu_event(|app, e| {
-                    if e.id() == "quit" {
-                        app.exit(0)
+                    let state = app.state::<AppState>();
+                    match e.id().as_ref() {
+                        "toggle" => state.send(Command::Toggle),
+                        "settings" => open_page(app, "settings"),
+                        "welcome" => open_page(app, "welcome"),
+                        "diagnostics" => {
+                            if let Err(err) = copy_diagnostics_now(app, &state) {
+                                log(&format!("diagnostics: {err}"));
+                            }
+                        }
+                        "quit" => {
+                            state.send(Command::Quit);
+                            log("quit");
+                            app.exit(0);
+                        }
+                        _ => {}
                     }
-                })
-                .build(app)?;
+                });
+            if let Some(icon) = first {
+                tray = tray.icon(icon);
+            }
+            tray.build(app)?;
+
+            let engine_status = Arc::new(Mutex::new("loading".to_string()));
+            let ui = TauriUi {
+                app: handle.clone(),
+                icons,
+                header,
+                toggle,
+                shown: Arc::new(Mutex::new(false)),
+            };
+            let tx = dictation::spawn(ui, settings.clone(), Arc::clone(&engine_status));
+            app.manage(AppState {
+                tx: Mutex::new(tx),
+                settings: Mutex::new(settings.clone()),
+                engine_status,
+            });
+            log("tray ready");
+
+            if smoke {
+                // CI: start everything, wait, quit cleanly.
+                let h = handle.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(8));
+                    let engine = h
+                        .state::<AppState>()
+                        .engine_status
+                        .lock()
+                        .map(|s| s.clone())
+                        .unwrap_or_default();
+                    log(&format!("smoke test done (engine: {engine})"));
+                    h.state::<AppState>().send(Command::Quit);
+                    h.exit(0);
+                });
+            }
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running Jarvis Dictate");
+        .build(tauri::generate_context!())
+        .expect("error while building Jarvis Dictate")
+        .run(|_app, event| {
+            // Closing Settings or the guide must not quit the tray app.
+            if let RunEvent::ExitRequested { api, code, .. } = event {
+                if code.is_none() {
+                    api.prevent_exit();
+                }
+            }
+        });
 }

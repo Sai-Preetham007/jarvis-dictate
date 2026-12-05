@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jarvis Dictate Settings</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header class="top">
+    <img src="img/icon.png" alt="" width="40" height="40">
+    <div>
+      <h1>Jarvis Dictate</h1>
+      <p class="sub">Talk. It types. Private and offline.</p>
+    </div>
+    <span class="saved" id="saved" aria-live="polite"></span>
+  </header>
+
+  <main>
+    <div class="notice" id="mic-notice" hidden>
+      <span id="mic-message"></span>
+      <button class="btn btn-primary" id="open-mic">Open Windows Settings</button>
+    </div>
+
+    <section class="card">
+      <h2>Dictation</h2>
+      <div class="row">
+        <label for="hotkey">Shortcut key</label>
+        <select id="hotkey"></select>
+      </div>
+      <p class="help">Hold it to talk and let go to finish, or tap it once to start and again to stop.
+        Pressing another key with it cancels. Return, “Stop Jarvis” or “Thanks Jarvis” also finish.</p>
+      <p class="help warn" id="altgr-warning" hidden>On many non-US keyboards Right Alt is AltGr, which you need for
+        characters like € and @. Pick another key if you use AltGr.</p>
+      <div class="row">
+        <span class="label">Insert text</span>
+        <div class="segmented" role="radiogroup" aria-label="Insert text">
+          <label><input type="radio" name="insertMode" value="live"><span>Live typing</span></label>
+          <label><input type="radio" name="insertMode" value="pasteWhenDone"><span>Paste when done</span></label>
+        </div>
+      </div>
+      <p class="help">Live typing streams words as you speak and fixes them in place. Paste when done puts everything in at
+        once, for apps that handle typed keys badly.</p>
+      <div class="row">
+        <label for="livePreview">Show words while I speak</label>
+        <span class="switch"><input type="checkbox" id="livePreview"><span></span></span>
+      </div>
+      <p class="help" id="preview-help">Updates the text during a sentence instead of after each pause. Uses some CPU.</p>
+    </section>
+
+    <section class="card">
+      <h2>Speech engine</h2>
+      <div class="choices" role="radiogroup" aria-label="Speech engine">
+        <label class="choice"><input type="radio" name="engine" value="parakeet">
+          <span><strong>Parakeet</strong> <em>Recommended</em><br><small>Most accurate, also with background noise.</small></span></label>
+        <label class="choice"><input type="radio" name="engine" value="moonshine">
+          <span><strong>Moonshine</strong><br><small>Uses less memory. Less accurate in noise.</small></span></label>
+      </div>
+      <p class="help status" id="engine-status"></p>
+    </section>
+
+    <section class="card">
+      <h2>App</h2>
+      <div class="row">
+        <label for="playSounds">Play start and stop sounds</label>
+        <span class="switch"><input type="checkbox" id="playSounds"><span></span></span>
+      </div>
+      <div class="row">
+        <label for="showOverlay">Show live text while dictating</label>
+        <span class="switch"><input type="checkbox" id="showOverlay"><span></span></span>
+      </div>
+      <div class="row">
+        <label for="launchAtLogin">Open at login</label>
+        <span class="switch"><input type="checkbox" id="launchAtLogin"><span></span></span>
+      </div>
+    </section>
+
+    <section class="card muted">
+      <h2>Hands-free <span class="soon">Coming later</span></h2>
+      <div class="row">
+        <label for="silenceSeconds">Stop after silence</label>
+        <select id="silenceSeconds" disabled></select>
+      </div>
+      <p class="help">For dictation started with “Hey Jarvis”, which arrives in a later version.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span class="version" id="version"></span>
+    <span class="spacer"></span>
+    <button class="btn" id="welcome">Welcome Guide</button>
+    <button class="btn" id="diagnostics">Copy Diagnostics</button>
+  </footer>
+  <p class="credits">Speech recognition by NVIDIA Parakeet (CC-BY-4.0) and Moonshine, voice detection by Silero VAD (MIT),
+    through sherpa-onnx. Everything runs on this PC; nothing is sent anywhere.</p>
+
+  <script src="settings.js"></script>
+</body>
+</html>

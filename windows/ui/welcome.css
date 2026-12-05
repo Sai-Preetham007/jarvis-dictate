@@ -1,0 +1,10 @@
+main { padding: 32px 48px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+main img { border-radius: 20px; }
+h1 { font-size: 30px; margin-top: 14px; letter-spacing: -0.01em; }
+.lede { color: var(--text-2); max-width: 440px; margin: 8px 0 18px; }
+ol { list-style: none; padding: 0; margin: 0 0 14px; text-align: left; display: grid; gap: 10px; width: 100%; max-width: 500px; }
+li { display: flex; gap: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--hairline); border-radius: 14px; }
+li div { color: var(--text-2); font-size: 13px; }
+li strong { color: var(--text); font-size: 14px; }
+.n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-weight: 600; display: grid; place-items: center; font-size: 13px; }
+.small { color: var(--text-3); font-size: 12px; margin: 0 0 16px; }

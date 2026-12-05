@@ -1,0 +1,23 @@
+/* The floating pill: never focused, click-through, transparent around the pill. */
+html, body { background: transparent; overflow: hidden; height: 100%; }
+body { display: flex; align-items: center; justify-content: center; }
+.pill { width: 540px; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 18px 0 9px; border-radius: 999px;
+  background: rgba(11, 13, 20, 0.94); border: 1px solid rgba(255, 159, 10, 0.45); color: #eef0f5;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25); }
+.logo { border-radius: 9px; flex: none; transition: transform 300ms var(--ease); }
+.pill[data-state=listening] .logo { animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .pill[data-state=listening] .logo { animation: none; } }
+.bars { display: flex; align-items: center; gap: 2.5px; width: 26px; height: 20px; flex: none; }
+.bars i { display: block; width: 3.5px; height: 4px; border-radius: 2px; background: #7a8296; transition: height 80ms ease-out; }
+.pill[data-state=listening] .bars i { background: linear-gradient(#ffb03b, #ff9f0a); }
+.caption { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left;
+  font-size: 15px; font-weight: 500; color: rgba(238, 240, 245, 0.6); }
+/* direction:rtl keeps the end of the sentence in view; the bdi-like span restores order. */
+.caption span { direction: ltr; unicode-bidi: embed; }
+.caption.text { color: #eef0f5; }
+.caption.message { color: #ffb03b; direction: ltr; white-space: normal; font-size: 13px; line-height: 1.3; }
+.hint { flex: none; font-size: 11px; font-weight: 500; color: rgba(238, 240, 245, 0.45); }
+.hint:empty { display: none; }
+/* Screenshot preview only (?demo): a desktop-like backdrop behind the transparent window. */
+body.demo { background: linear-gradient(135deg, #2b3a55, #1d2433); }

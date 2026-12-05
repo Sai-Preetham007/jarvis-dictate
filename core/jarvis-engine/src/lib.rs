@@ -31,6 +31,7 @@ pub use mem::{peak_working_set_bytes, process_cpu_seconds};
 pub use offline::{Model, OfflineConfig, OfflineRecognizer};
 pub use paths::{default_lib_dir, default_models_dir, platform_dir, ModelFiles};
 pub use pipeline::{transcribe, SegmentResult, Transcript};
+pub use system::system_info;
 pub use vad::{SpeechSegment, Vad, VadConfig};
 pub use wav::read_wav_16k_mono;
 
