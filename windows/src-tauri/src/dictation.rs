@@ -599,7 +599,7 @@ mod win {
             // Let the app finish handling the keys (and paste mode restore the clipboard).
             std::thread::sleep(Duration::from_millis(700));
             let front = window::foreground_of_other_app()
-                .map(|h| window::process_path(h))
+                .map(window::process_path)
                 .map(|p| p.rsplit('\\').next().unwrap_or("").to_string())
                 .unwrap_or_default();
             let landed = if record.typed.is_empty() {
