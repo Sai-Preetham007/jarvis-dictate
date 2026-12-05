@@ -50,6 +50,25 @@ jobs:
           path: windows/src-tauri/target/release/jarvis-dictate.exe
           if-no-files-found: error
           retention-days: 90
+      # The engine and models, so the smoke start below loads them as the app does (same caches
+      # as the core workflow).
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Cache engine binaries
+        uses: actions/cache@v4
+        with:
+          path: vendor/engine
+          key: engine-windows-x64-${{ hashFiles('bench/runtime/*.lock.json', 'scripts/fetch-sherpa.py', 'scripts/_fetchlib.py') }}
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: vendor/models
+          key: models-${{ hashFiles('scripts/fetch-models.py', 'scripts/_fetchlib.py', 'bench/configs/parakeet-tdt-ctc-110m-int8.json') }}
+      - name: Fetch engine binaries and models
+        run: |
+          python -I scripts/fetch-sherpa.py
+          python -I scripts/fetch-models.py --only parakeet,vad
       - name: Start the app once (--smoke) and check its log
         run: |
           timeout 90 ./windows/src-tauri/target/release/jarvis-dictate.exe --smoke
@@ -57,7 +76,10 @@ jobs:
           cat "$LOG"
           grep -q "tray ready" "$LOG"
           grep -q "smoke test done" "$LOG"
+          grep -q "engine: parakeet, 2 thread(s), loaded" "$LOG"
+          grep -q "hotkey hook installed" "$LOG"
       - name: Render the Settings, overlay and welcome pages (headless Edge)
+        timeout-minutes: 8
         run: ./windows/preview/render-ci.sh
       - name: Upload page screenshots
         uses: actions/upload-artifact@v4

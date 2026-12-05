@@ -7,10 +7,13 @@ EDGE="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 UI="file:///$(cygpath -m "$(cd ../ui && pwd)")"
 mkdir -p out
 OUT="$(cygpath -m "$(pwd)/out")"
+# A fresh profile and no first-run screens, or Edge can wait forever on the runner.
+PROFILE="$(cygpath -m "${RUNNER_TEMP:-$TEMP}/edge-screenshots")"
 snap() {
-  "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
-    --virtual-time-budget=3000 --window-size="$3,$4" --screenshot="$OUT/$2" "$UI/$1" >/dev/null 2>&1
-  test -s "out/$2" && echo "out/$2"
+  timeout 60 "$EDGE" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
+    --no-first-run --no-default-browser-check --disable-extensions --user-data-dir="$PROFILE" \
+    --window-size="$3,$4" --screenshot="$OUT/$2" "$UI/$1" >/dev/null 2>&1 || true
+  if test -s "out/$2"; then echo "out/$2"; else echo "FAILED: $2" >&2; return 1; fi
 }
 snap "settings.html?demo" settings.png 600 1000
 snap "settings.html?demo&micblocked" settings-mic-blocked.png 600 300
