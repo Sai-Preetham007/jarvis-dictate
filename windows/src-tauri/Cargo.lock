@@ -1793,7 +1793,7 @@ dependencies = [
 
 [[package]]
 name = "jarvis-dictate-win"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 dependencies = [
  "jarvis-core",
  "jarvis-dictation",
@@ -1832,6 +1832,7 @@ dependencies = [
  "jarvis-core",
  "jarvis-dictation",
  "jarvis-engine",
+ "windows",
  "windows-sys 0.61.2",
 ]
 

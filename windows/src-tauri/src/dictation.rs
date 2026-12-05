@@ -414,6 +414,14 @@ mod win {
         let mut last_sent = 0.0;
         let mut last_tray: Option<TrayView> = None;
         let mut last_state = State::Idle;
+        // The dictation in progress, for the tester report.
+        let mut session: Option<(f64, String, Vec<String>)> = None; // start, heard, problems
+                                                                    // CPU use, sampled each minute.
+        let mut cpu_mark = (
+            clock.now(),
+            jarvis_engine::process_cpu_seconds().unwrap_or(0.0),
+            true,
+        );
 
         loop {
             if d.controller.state() == State::Idle {
@@ -455,10 +463,16 @@ mod win {
             let now = clock.now();
             for p in d.sink.take_problems() {
                 log(&format!("typing: {p}"));
+                if let Some(s) = session.as_mut() {
+                    s.2.push(p.to_string());
+                }
                 model.message(&p.to_string(), now);
             }
             for p in d.audio.take_problems() {
                 log(&format!("microphone: {p}"));
+                if let Some(s) = session.as_mut() {
+                    s.2.push(p.clone());
+                }
                 model.message(&p, now);
             }
             if let Some(s) = d.overlay.status.take() {
@@ -469,6 +483,31 @@ mod win {
             }
 
             let state = d.controller.state();
+            if state != State::Idle {
+                let heard = d.controller.output();
+                match session.as_mut() {
+                    Some(s) => {
+                        if !heard.is_empty() {
+                            s.1 = heard;
+                        }
+                    }
+                    None => session = Some((now, heard, Vec::new())),
+                }
+                cpu_mark.2 = false;
+            }
+            if now - cpu_mark.0 >= 60.0 {
+                let cpu = jarvis_engine::process_cpu_seconds().unwrap_or(0.0);
+                let percent = (cpu - cpu_mark.1) / (now - cpu_mark.0) * 100.0;
+                crate::tester::note_cpu(cpu_mark.2, percent);
+                cpu_mark = (now, cpu, state == State::Idle);
+            }
+            if state == State::Idle {
+                if let Some((start, heard, problems)) = session.take() {
+                    if settings.tester_report {
+                        record_dictation(&settings, &d, now - start, heard, problems);
+                    }
+                }
+            }
             if state != last_state {
                 log(&format!("state: {state:?}"));
                 last_state = state;
@@ -524,6 +563,69 @@ mod win {
             }
             std::thread::sleep(STEP);
         }
+    }
+
+    /// Adds a record to the tester report. The read-back of the app's field runs on a thread
+    /// of its own a moment later (UI Automation can block on a busy app).
+    fn record_dictation(
+        settings: &AppSettings,
+        d: &Pipeline,
+        seconds: f64,
+        heard: String,
+        problems: Vec<String>,
+    ) {
+        use crate::tester::Record;
+        use jarvis_win::readback::{self, Landed};
+        let stats = d.sink.stats();
+        let mut record = Record {
+            time: crate::logs::timestamp(std::time::SystemTime::now()),
+            app: d.sink.target_app().to_string(),
+            insert_mode: settings.insert_mode.clone(),
+            type_interim: settings.type_interim,
+            live_preview: settings.preview_enabled(),
+            engine: format!("{}, {} thread(s)", settings.engine, threads(settings)),
+            seconds,
+            heard,
+            typed: d.controller.last_result().to_string(),
+            edits: stats.edits,
+            backspaces: stats.backspaces,
+            characters: stats.characters,
+            pastes: stats.pastes,
+            short_sends: stats.short_sends,
+            problems,
+            ..Record::default()
+        };
+        std::thread::spawn(move || {
+            // Let the app finish handling the keys (and paste mode restore the clipboard).
+            std::thread::sleep(Duration::from_millis(700));
+            let front = window::foreground_of_other_app()
+                .map(|h| window::process_path(h))
+                .map(|p| p.rsplit('\\').next().unwrap_or("").to_string())
+                .unwrap_or_default();
+            let landed = if record.typed.is_empty() {
+                Landed::Unknown("nothing was left in the app".into())
+            } else if !record.app.is_empty() && !front.eq_ignore_ascii_case(&record.app) {
+                Landed::Unknown(format!("another app was in front ({front})"))
+            } else {
+                let want = record.typed.chars().count() * 2 + 200;
+                match readback::focused_text(want, Duration::from_secs(2)) {
+                    Ok(field) => readback::check(&field, &record.typed),
+                    Err(e) => Landed::Unknown(e),
+                }
+            };
+            match landed {
+                Landed::Intact => record.landed = "intact".into(),
+                Landed::Different { field_tail } => {
+                    record.landed = "different".into();
+                    record.field_tail = field_tail;
+                }
+                Landed::Unknown(why) => record.landed = format!("unknown: {why}"),
+            }
+            let path = crate::tester::records_path(&crate::settings::data_dir());
+            if let Err(e) = crate::tester::append(&path, &record) {
+                log(&format!("test report: {e}"));
+            }
+        });
     }
 
     /// Without an engine or hotkey: keep answering the tray (Start shows why it can't).

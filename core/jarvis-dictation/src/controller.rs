@@ -104,6 +104,8 @@ pub struct Controller {
     transcript: Transcript,
     /// What the controller has typed into the target so far (live mode).
     typed: String,
+    /// What the last finished session left in the app (typed or pasted), for reports.
+    last_result: String,
     stop_requested: bool,
     cancel_requested: bool,
     /// Whether a cancel requested while still `Starting` erases typed text.
@@ -127,6 +129,7 @@ impl Controller {
             trigger: Trigger::Hotkey,
             transcript: Transcript::new(),
             typed: String::new(),
+            last_result: String::new(),
             stop_requested: false,
             cancel_requested: false,
             cancel_erases: true,
@@ -167,6 +170,12 @@ impl Controller {
             None if self.settings.type_interim => self.transcript.text(),
             None => self.transcript.finalized().to_string(),
         }
+    }
+
+    /// What the last finished session left in the app: the text typed (live) or pasted, or
+    /// "" after a cancel.
+    pub fn last_result(&self) -> &str {
+        &self.last_result
     }
 
     /// Removes and returns the effects queued so far.
@@ -308,6 +317,11 @@ impl Controller {
                 self.transcript = Transcript::new();
             }
         }
+        self.last_result = match (self.settings.insert_mode, self.ending) {
+            (InsertMode::Live, _) => self.typed.clone(),
+            (InsertMode::PasteWhenDone, Ending::Commit) => self.output(),
+            (InsertMode::PasteWhenDone, _) => String::new(),
+        };
         self.typed.clear();
         self.stop_phrase_output = None;
         self.gesture.reset();

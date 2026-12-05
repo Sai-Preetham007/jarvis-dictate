@@ -1,6 +1,6 @@
 [package]
 name = "jarvis-dictate-win"
-version = "1.0.0-alpha.1"
+version = "1.0.0-alpha.2"
 description = "Jarvis Dictate for Windows: tray app, overlay and settings (Tauri 2) over jarvis-dictation and jarvis-win."
 edition = "2021"
 # Tauri 2.13 needs Rust 1.92.

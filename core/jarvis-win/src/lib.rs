@@ -19,6 +19,7 @@ pub mod audio;
 pub mod hotkey;
 pub mod inject;
 pub mod mic_privacy;
+pub mod readback;
 pub mod sound;
 pub mod typing_test;
 pub mod window;

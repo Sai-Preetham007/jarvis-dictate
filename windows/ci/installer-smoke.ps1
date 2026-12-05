@@ -70,9 +70,12 @@ Get-Content $log
 $text = Get-Content $log -Raw
 foreach ($want in 'tray ready', 'engine: parakeet, 2 thread(s), loaded', 'hotkey hook installed',
     'welcome page: welcome', 'welcome page: mic', 'welcome page: try', 'welcome page: voice',
-    'welcome page: done', 'welcome guide done', 'smoke test done') {
+    'welcome page: done', 'welcome guide done', 'test report saved', 'smoke test done') {
   Check ($text.Contains($want)) "log says '$want'"
 }
+$report = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Jarvis-test-report.txt'
+Check (Test-Path $report) 'test report saved to the Desktop'
+Get-Content $report -TotalCount 10
 $settings = Join-Path $data 'settings.json'
 Check ((Get-Content $settings -Raw).Contains('"onboardingDone": true')) 'welcome guide recorded as done'
 

@@ -256,6 +256,17 @@ pub fn uipi_blocks(own_level: u32, target_level: Option<u32>) -> bool {
     target_level.is_none_or(|t| t > own_level)
 }
 
+/// Keystrokes sent for one dictation (for the tester report).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct TypingStats {
+    pub edits: u32,
+    pub backspaces: u32,
+    pub characters: u32,
+    pub pastes: u32,
+    /// `SendInput` calls Windows took only part of.
+    pub short_sends: u32,
+}
+
 /// Why words weren't typed. The overlay shows these (S06); the CLI prints them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TypeProblem {
@@ -790,6 +801,7 @@ mod win {
         /// The dictation started while Jarvis itself (or nothing) was in front: lock onto the
         /// next other app that comes to the front.
         lock_pending: bool,
+        stats: TypingStats,
         own_level: u32,
         problems: Vec<TypeProblem>,
         last_problem: Option<TypeProblem>,
@@ -810,10 +822,21 @@ mod win {
                 desired: String::new(),
                 paste_pending: None,
                 lock_pending: false,
+                stats: TypingStats::default(),
                 own_level: own_integrity_level(),
                 problems: Vec::new(),
                 last_problem: None,
             }
+        }
+
+        /// What was sent since the dictation began.
+        pub fn stats(&self) -> TypingStats {
+            self.stats
+        }
+
+        /// The app the dictation is locked onto ("notepad.exe"), or "" before it locks.
+        pub fn target_app(&self) -> &str {
+            &self.target_app
         }
 
         /// Problems since the last call, each reported once until it changes.
@@ -870,6 +893,7 @@ mod win {
                 return;
             }
             let result = if let Some(text) = self.paste_pending.take() {
+                self.stats.pastes += 1;
                 let r = paste_now(&text);
                 if r.is_ok() {
                     self.typed = self.desired.clone();
@@ -882,7 +906,13 @@ mod win {
                 r
             } else {
                 let edit = jarvis_core::edit(&self.typed, &self.desired);
+                self.stats.edits += 1;
+                self.stats.backspaces += edit.backspaces as u32;
+                self.stats.characters += edit.insert.chars().count() as u32;
                 let r = type_strokes(&strokes(&edit));
+                if matches!(r, Err(TypeProblem::SendFailed { .. })) {
+                    self.stats.short_sends += 1;
+                }
                 // Even after a partial failure, assume it arrived: retyping could duplicate
                 // text, and the next correction diff starts from here.
                 self.typed = self.desired.clone();
@@ -901,6 +931,7 @@ mod win {
             self.target = usable.then(|| root(fg));
             self.target_app = if usable { app_name(fg) } else { String::new() };
             self.lock_pending = !usable;
+            self.stats = TypingStats::default();
             // Words still waiting from the last dictation are dropped: the Mac keeps them per
             // app; S06 can add that if it is missed.
             self.typed.clear();

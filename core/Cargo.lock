@@ -235,6 +235,7 @@ dependencies = [
  "jarvis-core",
  "jarvis-dictation",
  "jarvis-engine",
+ "windows",
  "windows-sys 0.61.2",
 ]
 

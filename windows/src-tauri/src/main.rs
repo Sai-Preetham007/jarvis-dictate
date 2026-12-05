@@ -11,6 +11,7 @@ mod logs;
 mod mic_meter;
 mod selftest;
 mod settings;
+mod tester;
 mod tray_icons;
 
 use dictation::{Command, OverlayView, TrayView, Ui};
@@ -217,6 +218,49 @@ fn welcome_closed(app: &AppHandle) {
     }
 }
 
+/// Writes the tester report to the Desktop and returns its path.
+fn save_test_report_now(app: &AppHandle, state: &AppState) -> Result<String, String> {
+    let settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
+    let records = tester::read_all(&tester::records_path(&settings::data_dir()));
+    let perf = tester::PERF.lock().map(|p| p.clone()).unwrap_or_default();
+    let ram = jarvis_engine::peak_working_set_bytes().map(|b| b as f64 / 1e6);
+    let text = tester::render(
+        VERSION,
+        settings.tester_report,
+        &perf,
+        ram,
+        &diagnostics_text(app, state),
+        &records,
+    );
+    let dir = app
+        .path()
+        .desktop_dir()
+        .unwrap_or_else(|_| settings::data_dir());
+    let path = dir.join("Jarvis-test-report.txt");
+    std::fs::write(&path, text).map_err(|e| format!("Couldn't save the report: {e}"))?;
+    log(&format!("test report saved ({} dictations)", records.len()));
+    state.send(Command::Notice(
+        "Test report saved to your Desktop: Jarvis-test-report.txt".into(),
+    ));
+    Ok(path.display().to_string())
+}
+
+#[tauri::command]
+fn save_test_report(app: AppHandle, state: tauri::State<'_, AppState>) -> Result<String, String> {
+    save_test_report_now(&app, &state)
+}
+
+/// Deletes the recorded dictations (the Settings button).
+#[tauri::command]
+fn clear_test_report() -> Result<(), String> {
+    let p = tester::records_path(&settings::data_dir());
+    match std::fs::remove_file(p) {
+        Ok(()) => Ok(()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.to_string()),
+    }
+}
+
 #[tauri::command]
 fn copy_diagnostics(app: AppHandle, state: tauri::State<'_, AppState>) -> Result<(), String> {
     copy_diagnostics_now(&app, &state)
@@ -237,7 +281,7 @@ fn mic_access() -> (bool, String) {
     }
 }
 
-fn copy_diagnostics_now(app: &AppHandle, state: &AppState) -> Result<(), String> {
+fn diagnostics_text(app: &AppHandle, state: &AppState) -> String {
     let settings = state.settings.lock().map(|s| s.clone()).unwrap_or_default();
     #[cfg(windows)]
     let (microphones, default_microphone) = (
@@ -261,7 +305,11 @@ fn copy_diagnostics_now(app: &AppHandle, state: &AppState) -> Result<(), String>
         mic_access: mic_access().1,
         log_lines: logs::tail(diagnostics::LOG_LINES),
     };
-    let text = d.render();
+    d.render()
+}
+
+fn copy_diagnostics_now(app: &AppHandle, state: &AppState) -> Result<(), String> {
+    let text = diagnostics_text(app, state);
     #[cfg(windows)]
     jarvis_win::inject::copy_text(&text).map_err(|e| e.to_string())?;
     #[cfg(not(windows))]
@@ -445,6 +493,8 @@ fn main() {
             open_welcome,
             mic_status,
             welcome_page,
+            save_test_report,
+            clear_test_report,
             copy_diagnostics
         ])
         .setup(move |app| {
@@ -458,6 +508,7 @@ fn main() {
             let welcome = MenuItem::with_id(app, "welcome", "Welcome Guide…", true, None::<&str>)?;
             let diagnostics =
                 MenuItem::with_id(app, "diagnostics", "Copy Diagnostics", true, None::<&str>)?;
+            let report = MenuItem::with_id(app, "report", "Save Test Report", true, None::<&str>)?;
             let quit = MenuItem::with_id(app, "quit", "Quit Jarvis", true, None::<&str>)?;
             let menu = Menu::with_items(
                 app,
@@ -468,6 +519,7 @@ fn main() {
                     &open_settings,
                     &welcome,
                     &diagnostics,
+                    &report,
                     &PredefinedMenuItem::separator(app)?,
                     &quit,
                 ],
@@ -488,6 +540,11 @@ fn main() {
                         "toggle" => state.send(Command::Toggle),
                         "settings" => open_page(app, "settings"),
                         "welcome" => open_page(app, "welcome"),
+                        "report" => {
+                            if let Err(err) = save_test_report_now(app, &state) {
+                                log(&format!("test report: {err}"));
+                            }
+                        }
                         "diagnostics" => {
                             if let Err(err) = copy_diagnostics_now(app, &state) {
                                 log(&format!("diagnostics: {err}"));
@@ -550,6 +607,9 @@ fn main() {
                         .lock()
                         .map(|s| s.clone())
                         .unwrap_or_default();
+                    if let Err(e) = save_test_report_now(&h, &h.state::<AppState>()) {
+                        log(&format!("test report: {e}"));
+                    }
                     log(&format!("smoke test done (engine: {engine})"));
                     h.state::<AppState>().send(Command::Quit);
                     h.exit(0);

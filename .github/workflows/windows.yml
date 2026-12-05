@@ -111,9 +111,9 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       # Round 2: replay a recorded dictation's typing into real Notepad and Edge and read it back.
-      # Report-only until we know the runner's desktop allows it (it needs the foreground).
+      # Fails if finals-only typing (the default since alpha.2) doesn't land exactly. The runner's
+      # classic Notepad did not reproduce the friend's garbling even with alpha.1's typing.
       - name: Typing test (Notepad, Edge)
         if: runner.os == 'Windows'
-        continue-on-error: true
         working-directory: core
         run: ./target/release/jarvis-win-cli.exe --type-test jarvis-win/tests/fixtures

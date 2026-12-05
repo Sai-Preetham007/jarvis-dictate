@@ -8,7 +8,8 @@ if (DEMO) document.documentElement.classList.add("demo");
 
 const demoPage = {
   settings: { hotkey: "right-ctrl", insertMode: "live", playSounds: true, showOverlay: true, silenceSeconds: 3,
-    onboardingDone: true, livePreview: true, engine: "parakeet", engineThreads: 0 },
+    onboardingDone: true, livePreview: true, engine: "parakeet", engineThreads: 0,
+    typeInterim: false, testerReport: true },
   launchAtLogin: true,
   hotkeys: [["right-ctrl", "Right Ctrl"], ["right-alt", "Right Alt (US-style layouts only)"], ["caps-lock", "Caps Lock"],
     ["insert", "Insert"], ...Array.from({ length: 12 }, (_, i) => [`f${i + 13}`, `F${i + 13}`])].map(([id, title]) => ({ id, title })),
@@ -45,7 +46,7 @@ function render() {
     ...page.silenceChoices.map((n) => new Option(`${n} seconds`, String(n), false, n === s.silenceSeconds)));
   document.querySelectorAll("input[name=insertMode]").forEach((r) => (r.checked = r.value === s.insertMode));
   document.querySelectorAll("input[name=engine]").forEach((r) => (r.checked = r.value === s.engine));
-  for (const id of ["livePreview", "playSounds", "showOverlay"]) $(id).checked = !!s[id];
+  for (const id of ["livePreview", "playSounds", "showOverlay", "typeInterim", "testerReport"]) $(id).checked = !!s[id];
   const moonshine = document.querySelector("input[name=engine][value=moonshine]");
   moonshine.disabled = !page.moonshineInstalled;
   moonshine.closest(".choice").classList.toggle("unavailable", !page.moonshineInstalled);
@@ -63,9 +64,10 @@ function render() {
 function updateDependent() {
   const paste = page.settings.insertMode === "pasteWhenDone";
   $("livePreview").disabled = paste;
+  $("typeInterim").disabled = paste;
   $("preview-help").textContent = paste
     ? "Not used with Paste when done: nothing is shown until you finish."
-    : "Updates the text during a sentence instead of after each pause. Uses some CPU.";
+    : "Shows the words in the bar at the bottom while you speak. Uses some CPU.";
   $("altgr-warning").hidden = page.settings.hotkey !== "right-alt";
 }
 
@@ -85,12 +87,18 @@ function wire() {
     r.addEventListener("change", () => { page.settings.insertMode = r.value; save(); }));
   document.querySelectorAll("input[name=engine]").forEach((r) =>
     r.addEventListener("change", () => { page.settings.engine = r.value; save(); }));
-  for (const id of ["livePreview", "playSounds", "showOverlay"]) {
+  for (const id of ["livePreview", "playSounds", "showOverlay", "typeInterim", "testerReport"]) {
     $(id).addEventListener("change", (e) => { page.settings[id] = e.target.checked; save(); });
   }
   $("launchAtLogin").addEventListener("change", (e) => { page.launchAtLogin = e.target.checked; save(); });
   $("open-mic").addEventListener("click", () => call("open_mic_settings"));
   $("welcome").addEventListener("click", () => call("open_welcome"));
+  $("save-report").addEventListener("click", async () => {
+    try { await call("save_test_report"); flash("Saved to your Desktop"); } catch (e) { flash(String(e), true); }
+  });
+  $("clear-report").addEventListener("click", async () => {
+    try { await call("clear_test_report"); flash("Recorded dictations deleted"); } catch (e) { flash(String(e), true); }
+  });
   $("diagnostics").addEventListener("click", async () => {
     try { await call("copy_diagnostics"); flash("Diagnostics copied"); } catch (e) { flash(String(e), true); }
   });

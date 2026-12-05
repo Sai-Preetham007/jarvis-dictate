@@ -28,6 +28,13 @@ pub struct AppSettings {
     pub engine: String,
     /// Windows only: decode threads; 0 = automatic (2 on PCs with 4+ logical cores, D1).
     pub engine_threads: u32,
+    /// Windows only: also type the in-progress guess and correct it in place, as the Mac
+    /// does. Off (default since Round 2): each phrase is typed once it's final, because
+    /// Notepad and browsers garbled the Backspace corrections.
+    pub type_interim: bool,
+    /// Windows only: keep a test report of each dictation (includes what was said). Off by
+    /// default.
+    pub tester_report: bool,
 }
 
 impl Default for AppSettings {
@@ -42,6 +49,8 @@ impl Default for AppSettings {
             live_preview: true,
             engine: "parakeet".into(),
             engine_threads: 0,
+            type_interim: false,
+            tester_report: false,
         }
     }
 }
@@ -119,6 +128,7 @@ impl AppSettings {
                 InsertMode::Live
             },
             silence_seconds: self.silence_seconds,
+            type_interim: self.type_interim,
             ..ControllerSettings::default()
         }
     }
@@ -190,6 +200,11 @@ mod tests {
         assert_eq!(s.threads(12), 2);
         assert_eq!(s.threads(2), 1);
         assert_eq!(s.controller().insert_mode, InsertMode::Live);
+        assert!(
+            !s.controller().type_interim,
+            "phrases are typed once final (Round 2)"
+        );
+        assert!(!s.tester_report);
     }
 
     #[test]

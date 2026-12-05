@@ -33,5 +33,6 @@ select:disabled { opacity: 0.5; }
 .notice .btn { flex: none; white-space: nowrap; }
 .notice { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 12px 14px; border-radius: var(--radius-card);
   background: rgba(255, 107, 107, 0.1); border: 1px solid rgba(255, 107, 107, 0.35); color: var(--text); font-size: 13px; }
-.about { margin: 12px 24px 0; }
+.about, .testing { margin: 12px 24px 0; }
+.testing .actions { display: flex; gap: 8px; margin: 4px 0 6px; }
 .about .actions { display: flex; gap: 8px; margin: 4px 0 6px; }

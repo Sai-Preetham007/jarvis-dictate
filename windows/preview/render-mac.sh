@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 UI="file://$(cd ../ui && pwd)"
 mkdir -p out
 snap() { swift snapshot.swift "$UI/$1" "out/$2" "$3" "$4"; echo "out/$2"; }
-snap "settings.html?demo" settings.png 600 1240
+snap "settings.html?demo" settings.png 600 1560
 snap "settings.html?demo&micblocked" settings-mic-blocked.png 600 300
 snap "overlay.html?demo&state=listening&text=Remind%20me%20to%20call%20the%20dentist%20on%20Thursday&level=0.7" overlay-listening.png 560 72
 snap "overlay.html?demo&state=starting&level=0" overlay-starting.png 560 72

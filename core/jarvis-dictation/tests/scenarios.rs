@@ -614,3 +614,27 @@ fn finals_only_leaves_paste_mode_unchanged() {
     run_for(&mut d, 2.5, STEP);
     assert_eq!(h.screen.log(), [Typed::Paste("Send this. Now.".into())]);
 }
+
+#[test]
+fn last_result_is_what_the_session_left_in_the_app() {
+    let (mut d, h) = rig_with(finals_only());
+    h.events.at(0.05, HotkeyDown).at(1.05, HotkeyUp);
+    h.rec.say(0.35, "Hello there.", true);
+    run_for(&mut d, 2.0, STEP);
+    assert_eq!(d.controller.last_result(), "Hello there.");
+
+    let (mut d, h) = rig_with(finals_only());
+    h.events
+        .at(0.05, HotkeyDown)
+        .at(0.95, OtherKey)
+        .at(1.05, HotkeyUp);
+    h.rec.say(0.35, "Hello there.", true);
+    run_for(&mut d, 2.0, STEP);
+    assert_eq!(d.controller.last_result(), "", "cancelled: erased");
+
+    let (mut d, h) = rig_with(paste_settings());
+    h.events.at(0.05, HotkeyDown).at(1.05, HotkeyUp);
+    h.rec.say(0.35, "Send this.", true);
+    run_for(&mut d, 2.0, STEP);
+    assert_eq!(d.controller.last_result(), "Send this.");
+}

@@ -40,13 +40,19 @@
           <label><input type="radio" name="insertMode" value="pasteWhenDone"><span>Paste when done</span></label>
         </div>
       </div>
-      <p class="help">Live typing streams words as you speak and fixes them in place. Paste when done puts everything in at
+      <p class="help">Live typing types your words into the app as you go. Paste when done puts everything in at
         once, for apps that handle typed keys badly.</p>
       <div class="row">
         <label for="livePreview">Show words while I speak</label>
         <span class="switch"><input type="checkbox" id="livePreview"><span></span></span>
       </div>
-      <p class="help" id="preview-help">Updates the text during a sentence instead of after each pause. Uses some CPU.</p>
+      <p class="help" id="preview-help">Shows the words in the bar at the bottom while you speak. Uses some CPU.</p>
+      <div class="row">
+        <label for="typeInterim">Correct words in the app as I speak</label>
+        <span class="switch"><input type="checkbox" id="typeInterim"><span></span></span>
+      </div>
+      <p class="help" id="interim-help">Off: each phrase is typed once you pause, and never changed. On: words are typed
+        and corrected while you speak, as on the Mac, but Notepad and browsers can mix them up.</p>
     </section>
 
     <section class="card">
@@ -85,6 +91,20 @@
       <p class="help">For dictation started with “Hey Jarvis”, which arrives in a later version.</p>
     </section>
   </main>
+
+  <section class="card testing">
+    <h2>Testing</h2>
+    <div class="row">
+      <label for="testerReport">Keep a test report</label>
+      <span class="switch"><input type="checkbox" id="testerReport"><span></span></span>
+    </div>
+    <p class="help">Records each dictation on this PC: the app, what was heard, what was typed and whether it arrived
+      correctly. It includes what you say. Nothing is sent anywhere; you choose whether to share the file.</p>
+    <div class="actions">
+      <button class="btn" id="save-report">Save Test Report to Desktop</button>
+      <button class="btn" id="clear-report">Delete Recorded Dictations</button>
+    </div>
+  </section>
 
   <section class="card about">
     <h2>About</h2>
