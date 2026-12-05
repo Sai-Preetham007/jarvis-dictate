@@ -1,0 +1,52 @@
+name: windows-app
+
+# The Tauri app (windows/): build the unsigned exe, keep it as an artifact, and render the
+# Settings, overlay and welcome pages with headless Edge (the same engine as WebView2).
+on:
+  push:
+    branches: [windows]
+  pull_request:
+    branches: [windows]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  app:
+    name: app (windows-x64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Disable CRLF conversion
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: windows/src-tauri
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: cargo fmt --check
+        run: cargo fmt --check
+        working-directory: windows/src-tauri
+      - name: cargo clippy
+        run: cargo clippy --all-targets -- -D warnings
+        working-directory: windows/src-tauri
+      - name: cargo test
+        run: cargo test
+        working-directory: windows/src-tauri
+      - name: tauri build (unsigned, no installer yet)
+        run: npx --yes @tauri-apps/cli@2.13.0 build --no-bundle
+        working-directory: windows
+      - name: Upload jarvis-dictate.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-dictate-${{ github.sha }}
+          path: windows/src-tauri/target/release/jarvis-dictate.exe
+          if-no-files-found: error
+          retention-days: 90

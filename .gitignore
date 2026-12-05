@@ -20,3 +20,8 @@ spikes/**/build/
 .vscode/
 /vendor-local/
 __pycache__/
+
+# Windows app (Tauri) build output
+windows/src-tauri/target/
+windows/src-tauri/gen/
+windows/preview/out/
