@@ -3,6 +3,19 @@
 //!
 //! Window handles are passed as `isize` (Tauri's `HWND.0`), so callers need no `windows-sys`.
 
+/// Window classes of the taskbar and the tray. Clicking the tray icon makes one of these the
+/// front window for a moment; they are never where words should go. (By class, not by
+/// process: File Explorer windows run in the same `explorer.exe` and are fine targets.)
+pub fn is_shell_window_class(class: &str) -> bool {
+    matches!(
+        class,
+        "Shell_TrayWnd"
+            | "Shell_SecondaryTrayWnd"
+            | "NotifyIconOverflowWindow"
+            | "TopLevelWindowForOverflowXamlIsland"
+    )
+}
+
 #[cfg(windows)]
 pub use win::*;
 
@@ -11,7 +24,7 @@ mod win {
     use windows_sys::Win32::Foundation::HWND;
     use windows_sys::Win32::System::Threading::GetCurrentProcessId;
     use windows_sys::Win32::UI::WindowsAndMessaging::{
-        GetForegroundWindow, GetWindowLongPtrW, GetWindowThreadProcessId, IsWindow,
+        GetClassNameW, GetForegroundWindow, GetWindowLongPtrW, GetWindowThreadProcessId, IsWindow,
         SetForegroundWindow, SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE,
         HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_SHOWWINDOW, SW_HIDE,
         SW_SHOWNOACTIVATE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
@@ -55,8 +68,21 @@ mod win {
         unsafe { ShowWindow(h(hwnd), SW_HIDE) };
     }
 
-    /// The window in front, if it belongs to another process (not Jarvis's tray menu,
-    /// Settings or overlay).
+    /// The window's class name ("Shell_TrayWnd").
+    pub fn class_name(hwnd: isize) -> String {
+        let mut buf = [0u16; 128];
+        // SAFETY: `buf` holds 128 u16s; an invalid handle returns 0.
+        let n = unsafe { GetClassNameW(h(hwnd), buf.as_mut_ptr(), buf.len() as i32) };
+        String::from_utf16_lossy(&buf[..n.max(0) as usize])
+    }
+
+    /// The taskbar or the tray (see [`super::is_shell_window_class`]).
+    pub fn is_shell_window(hwnd: isize) -> bool {
+        super::is_shell_window_class(&class_name(hwnd))
+    }
+
+    /// The window in front, if it is a place to type: not Jarvis's own (tray menu, Settings,
+    /// overlay) and not the taskbar or tray.
     pub fn foreground_of_other_app() -> Option<isize> {
         // SAFETY: plain queries.
         unsafe {
@@ -66,7 +92,7 @@ mod win {
             }
             let mut pid = 0;
             GetWindowThreadProcessId(fg, &mut pid);
-            (pid != GetCurrentProcessId()).then_some(fg as isize)
+            (pid != GetCurrentProcessId() && !is_shell_window(fg as isize)).then_some(fg as isize)
         }
     }
 
@@ -75,5 +101,26 @@ mod win {
     pub fn restore_foreground(hwnd: isize) -> bool {
         // SAFETY: the handle is checked first; SetForegroundWindow fails harmlessly.
         unsafe { IsWindow(h(hwnd)) != 0 && SetForegroundWindow(h(hwnd)) != 0 }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_shell_window_class;
+
+    #[test]
+    fn taskbar_and_tray_classes_are_not_typing_targets() {
+        for c in [
+            "Shell_TrayWnd",
+            "Shell_SecondaryTrayWnd",
+            "NotifyIconOverflowWindow",
+            "TopLevelWindowForOverflowXamlIsland",
+        ] {
+            assert!(is_shell_window_class(c), "{c}");
+        }
+        // File Explorer, Notepad, a browser: fine.
+        for c in ["CabinetWClass", "Notepad", "Chrome_WidgetWin_1", ""] {
+            assert!(!is_shell_window_class(c), "{c}");
+        }
     }
 }

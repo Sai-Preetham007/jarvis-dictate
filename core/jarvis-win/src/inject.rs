@@ -755,9 +755,9 @@ mod win {
             if fg.is_null() {
                 return; // lock screen, UAC prompt or a window switch in progress: wait
             }
-            if is_own_window(fg) {
-                // Jarvis's own tray menu or Settings: never type into those; wait for the
-                // app the words are for.
+            if is_own_window(fg) || crate::window::is_shell_window(fg as isize) {
+                // Jarvis's own tray menu or Settings, or the taskbar: never type into those;
+                // wait for the app the words are for.
                 return;
             }
             if self.target.is_none() && self.lock_pending {
@@ -803,7 +803,8 @@ mod win {
     impl TextSink for SendInputSink {
         fn begin(&mut self) {
             let fg = foreground();
-            let usable = !fg.is_null() && !is_own_window(fg);
+            let usable =
+                !fg.is_null() && !is_own_window(fg) && !crate::window::is_shell_window(fg as isize);
             self.target = usable.then(|| root(fg));
             self.target_app = if usable { app_name(fg) } else { String::new() };
             self.lock_pending = !usable;
