@@ -147,8 +147,9 @@ struct MicStatus {
     device: String,
 }
 
-/// Polled every second by the welcome guide's microphone page.
-#[tauri::command]
+/// Polled every second by the welcome guide's microphone page. `async`: listing the devices
+/// can be slow (Bluetooth headsets), so it stays off the UI thread.
+#[tauri::command(async)]
 fn mic_status() -> MicStatus {
     let (blocked, message) = mic_access();
     #[cfg(windows)]
