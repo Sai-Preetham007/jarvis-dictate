@@ -19,11 +19,12 @@ pub struct PreviewConfig {
     /// notices speech a little late; without this run-up a leading "s" is clipped and "Stop
     /// Jarvis" can come out as "Jarvis".
     pub lead_in_seconds: f64,
-    /// Upper bound on the share of one CPU core that preview decoding may take. After each
+    /// Upper bound on the share of wall-clock time spent on preview decodes. After each
     /// preview the next one waits at least `last decode time / max_cpu_share` seconds of
     /// audio, so on a slow PC or in a long sentence preview updates less often instead of
     /// falling behind (Round 1: re-decoding a 20 s segment every 0.6 s took 70 % of a core on
-    /// a Ryzen 5 5500U, with 7 of 16 updates late).
+    /// a Ryzen 5 5500U, with 7 of 16 updates late). A decode with N threads keeps up to N
+    /// cores busy, so to cap preview at a share of one core pass `share / N`.
     pub max_cpu_share: f64,
 }
 

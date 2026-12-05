@@ -208,6 +208,8 @@ mod app {
         // Paste mode shows nothing until the end, so live preview would only cost CPU.
         let preview = PreviewConfig {
             enabled: a.preview && !a.paste,
+            // At most half of one core, whatever the thread count.
+            max_cpu_share: 0.5 / f64::from(a.threads),
             ..PreviewConfig::default()
         };
         let recognizer = EngineRecognizer::new(vad, asr, preview);

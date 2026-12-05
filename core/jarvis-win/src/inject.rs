@@ -372,10 +372,13 @@ mod win {
         let _ = send(&release_held(&[vk::RMENU]));
     }
 
+    /// Each `SendInput` call starts by releasing whatever modifier is held right then. One
+    /// call is atomic, but between calls a held hotkey's auto-repeat (Right Ctrl) can press
+    /// the modifier again, and the next Backspace would become Ctrl+Backspace.
     fn type_strokes(strokes: &[Stroke]) -> Result<(), TypeProblem> {
-        send(&release_held(&held_modifiers()))?;
         for r in batches(strokes, MAX_BATCH) {
-            let events: Vec<KeyEvent> = strokes[r].iter().flat_map(|s| s.events()).collect();
+            let mut events = release_held(&held_modifiers());
+            events.extend(strokes[r].iter().flat_map(|s| s.events()));
             send(&events)?;
         }
         Ok(())
