@@ -1,4 +1,4 @@
-use crate::{Recognizer, Update};
+use crate::{Punctuator, Recognizer, Update};
 use jarvis_engine::{OfflineRecognizer, Vad};
 use std::time::Instant;
 
@@ -71,6 +71,8 @@ pub struct EngineRecognizer {
     /// An interim result is showing that no final has replaced yet.
     preview_showing: bool,
     stats: RecognizerStats,
+    /// Adds sentence punctuation Parakeet leaves out (see [`Punctuator`]).
+    punctuator: Option<Punctuator>,
 }
 
 impl EngineRecognizer {
@@ -87,11 +89,17 @@ impl EngineRecognizer {
             preview_gap: 0,
             preview_showing: false,
             stats: RecognizerStats::default(),
+            punctuator: Some(Punctuator::default()),
         }
     }
 
     pub fn stats(&self) -> RecognizerStats {
         self.stats
+    }
+
+    /// Sentence punctuation on (the default) or off.
+    pub fn set_punctuation(&mut self, on: bool) {
+        self.punctuator = on.then(Punctuator::default);
     }
 
     pub fn set_preview(&mut self, preview: PreviewConfig) {
@@ -100,7 +108,10 @@ impl EngineRecognizer {
 
     fn decode_final(&mut self, samples: &[f32], out: &mut Vec<Update>) {
         let t = Instant::now();
-        let text = self.asr.decode(samples).unwrap_or_default();
+        let mut text = self.asr.decode(samples).unwrap_or_default();
+        if let Some(p) = self.punctuator.as_mut() {
+            text = p.phrase(&text);
+        }
         self.stats.final_decodes += 1;
         self.stats.final_decode_seconds += t.elapsed().as_secs_f64();
         self.preview_showing = false;
@@ -142,6 +153,9 @@ impl Recognizer for EngineRecognizer {
         self.last_preview_total = 0;
         self.preview_gap = 0;
         self.preview_showing = false;
+        if let Some(p) = self.punctuator.as_mut() {
+            p.reset();
+        }
     }
 
     fn accept(&mut self, samples: &[f32]) -> Vec<Update> {
@@ -215,6 +229,16 @@ impl Recognizer for EngineRecognizer {
                 text: String::new(),
                 is_final: true,
             });
+        }
+        if let Some(p) = self.punctuator.as_mut() {
+            let end = p.end();
+            if !end.is_empty() {
+                out.push(Update {
+                    text: end.to_string(),
+                    is_final: true,
+                });
+            }
+            p.reset();
         }
         self.vad.reset();
         self.buf.clear();

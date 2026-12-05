@@ -13,12 +13,14 @@
 
 mod controller;
 mod driver;
+mod punctuate;
 mod recognizer;
 pub mod testing;
 
 pub use controller::{Controller, Effect, InsertMode, Settings, State, Trigger};
 pub use driver::{level_of, Dictation};
 pub use jarvis_core::TextEdit;
+pub use punctuate::Punctuator;
 pub use recognizer::{EngineRecognizer, PreviewConfig, RecognizerStats};
 
 /// Seconds on a monotonic clock. The real clock is `Instant`-based; tests use a fake.
