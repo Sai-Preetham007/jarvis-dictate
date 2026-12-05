@@ -37,6 +37,9 @@ pub trait AudioSource {
 
 /// Types into the focused app.
 pub trait TextSink {
+    /// A new dictation is starting: the app in front now is the one its text belongs to.
+    /// The Windows sink locks onto that window, so corrections never go into another app.
+    fn begin(&mut self) {}
     /// Press Backspace `edit.backspaces` times, then type `edit.insert`.
     fn edit(&mut self, edit: &TextEdit);
     /// Put `text` in the app in one go (clipboard + Ctrl+V; restore the clipboard).

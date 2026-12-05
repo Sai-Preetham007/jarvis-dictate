@@ -1,0 +1,34 @@
+[package]
+name = "jarvis-win"
+version = "0.1.0"
+description = "Jarvis Dictate on Windows: Win32 hotkey hook, SendInput typing, clipboard paste, WASAPI capture and microphone privacy, implementing the jarvis-dictation traits."
+edition.workspace = true
+# cpal 0.17 needs `windows` 0.62, which needs Rust 1.82 (the other crates keep 1.80).
+rust-version = "1.82"
+license.workspace = true
+publish = false
+
+[dependencies]
+jarvis-core = { path = "../jarvis-core" }
+jarvis-dictation = { path = "../jarvis-dictation" }
+jarvis-engine = { path = "../jarvis-engine" }
+
+[target."cfg(windows)".dependencies]
+cpal = "=0.17.3"
+windows-sys = { version = "=0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Ole",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[[bin]]
+name = "jarvis-win-cli"
+path = "src/bin/jarvis-win-cli.rs"

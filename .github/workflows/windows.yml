@@ -94,3 +94,19 @@ jobs:
             ../vendor/models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/test_wavs/0.wav --scenario hold
           cargo run --release -q -p jarvis-dictation --bin jarvis-dictate-demo -- \
             jarvis-dictation/tests/clips/stop-jarvis.wav --scenario stop-phrase
+
+      # --- Windows glue (jarvis-win): run the real Win32 code once, keep the exe ---
+      - name: jarvis-win-cli --check (hook install, mic privacy, microphone, engine)
+        if: runner.os == 'Windows'
+        working-directory: core
+        run: |
+          cargo build --release -q -p jarvis-win --bin jarvis-win-cli
+          ./target/release/jarvis-win-cli.exe --check
+      - name: Upload jarvis-win-cli.exe
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: jarvis-win-cli-${{ github.sha }}
+          path: core/target/release/jarvis-win-cli.exe
+          if-no-files-found: error
+          retention-days: 90

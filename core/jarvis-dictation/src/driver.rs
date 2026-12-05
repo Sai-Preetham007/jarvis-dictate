@@ -92,6 +92,7 @@ where
                 match e {
                     Effect::StartAudio => {
                         self.recognizer.reset();
+                        self.sink.begin();
                         match self.audio.start() {
                             Ok(()) => {
                                 self.audio_running = true;

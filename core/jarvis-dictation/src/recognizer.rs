@@ -19,6 +19,12 @@ pub struct PreviewConfig {
     /// notices speech a little late; without this run-up a leading "s" is clipped and "Stop
     /// Jarvis" can come out as "Jarvis".
     pub lead_in_seconds: f64,
+    /// Upper bound on the share of one CPU core that preview decoding may take. After each
+    /// preview the next one waits at least `last decode time / max_cpu_share` seconds of
+    /// audio, so on a slow PC or in a long sentence preview updates less often instead of
+    /// falling behind (Round 1: re-decoding a 20 s segment every 0.6 s took 70 % of a core on
+    /// a Ryzen 5 5500U, with 7 of 16 updates late).
+    pub max_cpu_share: f64,
 }
 
 impl Default for PreviewConfig {
@@ -28,6 +34,7 @@ impl Default for PreviewConfig {
             interval_seconds: 0.6,
             min_seconds: 0.4,
             lead_in_seconds: 0.25,
+            max_cpu_share: 0.5,
         }
     }
 }
@@ -58,6 +65,8 @@ pub struct EngineRecognizer {
     /// Absolute sample index where the open speech segment began, if one is open.
     open_since: Option<usize>,
     last_preview_total: usize,
+    /// Audio samples to wait after the last preview before the next (grows when decodes are slow).
+    preview_gap: usize,
     /// An interim result is showing that no final has replaced yet.
     preview_showing: bool,
     stats: RecognizerStats,
@@ -74,6 +83,7 @@ impl EngineRecognizer {
             total: 0,
             open_since: None,
             last_preview_total: 0,
+            preview_gap: 0,
             preview_showing: false,
             stats: RecognizerStats::default(),
         }
@@ -129,6 +139,7 @@ impl Recognizer for EngineRecognizer {
         self.total = 0;
         self.open_since = None;
         self.last_preview_total = 0;
+        self.preview_gap = 0;
         self.preview_showing = false;
     }
 
@@ -148,6 +159,9 @@ impl Recognizer for EngineRecognizer {
                     .total
                     .saturating_sub(chunk.len() + 4 * FRAME)
                     .max(self.base);
+                if self.open_since.is_none() {
+                    self.preview_gap = 0; // a new segment starts short and cheap again
+                }
                 self.open_since.get_or_insert(start);
             } else if self.open_since.take().is_some() && self.preview_showing {
                 // Speech ended without producing a segment (too short): clear the guess.
@@ -158,7 +172,7 @@ impl Recognizer for EngineRecognizer {
                 });
             }
             if let (true, Some(start)) = (self.preview.enabled, self.open_since) {
-                let due = (self.preview.interval_seconds * RATE) as usize;
+                let due = ((self.preview.interval_seconds * RATE) as usize).max(self.preview_gap);
                 let long_enough = (self.total - start) as f64 >= self.preview.min_seconds * RATE;
                 if long_enough && self.total - self.last_preview_total >= due {
                     self.last_preview_total = self.total;
@@ -166,8 +180,10 @@ impl Recognizer for EngineRecognizer {
                     let from = start.saturating_sub(self.lead_in()).max(self.base);
                     let audio = &self.buf[from - self.base..];
                     let text = self.asr.decode(audio).unwrap_or_default();
+                    let cost = t.elapsed().as_secs_f64();
                     self.stats.preview_decodes += 1;
-                    self.stats.preview_decode_seconds += t.elapsed().as_secs_f64();
+                    self.stats.preview_decode_seconds += cost;
+                    self.preview_gap = preview_gap(cost, self.preview.max_cpu_share);
                     self.preview_showing = true;
                     out.push(Update {
                         text,
@@ -205,6 +221,31 @@ impl Recognizer for EngineRecognizer {
         self.total = 0;
         self.open_since = None;
         self.last_preview_total = 0;
+        self.preview_gap = 0;
         out
+    }
+}
+
+/// Audio samples to wait before the next preview, so preview decoding stays under
+/// `max_cpu_share` of one core when audio arrives in real time.
+fn preview_gap(decode_seconds: f64, max_cpu_share: f64) -> usize {
+    if max_cpu_share <= 0.0 || !decode_seconds.is_finite() {
+        return 0;
+    }
+    ((decode_seconds / max_cpu_share).min(3600.0) * RATE) as usize
+}
+
+#[cfg(test)]
+mod tests {
+    use super::preview_gap;
+
+    #[test]
+    fn preview_waits_longer_after_slow_decodes() {
+        // 0.1 s decode at 50 %: 0.2 s of audio, less than the 0.6 s interval (no change).
+        assert_eq!(preview_gap(0.1, 0.5), 3_200);
+        // Round 1, 20 s segment on the friend's laptop: 2.4 s decode -> 4.8 s between previews.
+        assert_eq!(preview_gap(2.4, 0.5), 76_800);
+        assert_eq!(preview_gap(1.0, 0.0), 0, "0 turns the cap off");
+        assert_eq!(preview_gap(f64::NAN, 0.5), 0);
     }
 }
