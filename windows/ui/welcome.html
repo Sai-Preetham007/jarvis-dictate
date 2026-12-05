@@ -7,19 +7,81 @@
   <link rel="stylesheet" href="welcome.css">
 </head>
 <body>
-  <!-- The full five-page guide is S07. This is the short version. -->
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
   <main>
-    <img src="img/icon.png" alt="" width="88" height="88">
-    <h1>Talk. It types.</h1>
-    <p class="lede">Voice typing for every app on your PC. Private and offline: your voice never leaves this computer.</p>
-    <ol>
-      <li><span class="n">1</span><div><strong>Click where you want to type</strong><br>An email, a chat, a document or the address bar.</div></li>
-      <li><span class="n">2</span><div><strong>Hold <span class="keycap">Right Ctrl</span> and speak</strong><br>Let go to finish. Or tap it once to start and again to stop.</div></li>
-      <li><span class="n">3</span><div><strong>Say “Stop Jarvis” or press Return when done</strong><br>Those words aren't typed. Press another key with Right Ctrl to cancel.</div></li>
-    </ol>
-    <p class="small">Jarvis Dictate lives in the system tray (the ^ near the clock). Change the key and more in Settings.</p>
-    <button class="btn btn-primary" id="close">Got it</button>
+    <section class="page center" data-page="welcome">
+      <img src="img/icon.png" alt="" width="96" height="96">
+      <h1>Meet Jarvis</h1>
+      <p class="tagline">Talk. It types.</p>
+      <p class="lede">Real-time voice dictation for every app on your PC. Private and offline.</p>
+      <div class="features">
+        <div class="card"><strong>Words appear as you speak</strong><span>Dictate into email, chat, documents, notes and code.</span></div>
+        <div class="card"><strong>Hold a key, or tap it</strong><span>Hands-free “Hey Jarvis” is coming in a later version.</span></div>
+        <div class="card"><strong>Private by design</strong><span>Runs entirely on your PC. No account, no cloud. Your voice never leaves it.</span></div>
+      </div>
+    </section>
+
+    <section class="page" data-page="mic">
+      <h2>Check your microphone</h2>
+      <p class="sub">Windows asks no permission for apps like this. If the privacy switch is off, Jarvis hears nothing.</p>
+      <div class="card status" id="mic-card">
+        <div>
+          <strong id="mic-title">Checking…</strong>
+          <span id="mic-detail"></span>
+        </div>
+        <button class="btn btn-primary" id="open-mic" hidden>Open Windows Settings</button>
+      </div>
+      <div class="card">
+        <strong>Say something</strong>
+        <span id="meter-help">The bar should move when you talk.</span>
+        <div class="meter" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meter"><i id="meter-fill"></i></div>
+      </div>
+    </section>
+
+    <section class="page try" data-page="try">
+      <div class="left">
+        <h2>Try it now</h2>
+        <p class="sub">Click the box, then use either way to dictate.</p>
+        <ol>
+          <li><span class="n">1</span><div><strong>Hold <span class="keycap key-name">Right Ctrl</span> and talk</strong><br>Let go to finish.</div></li>
+          <li><span class="n">2</span><div><strong>Or tap it once</strong><br>Tap again to stop.</div></li>
+          <li><span class="n">3</span><div><strong>Say “Stop Jarvis” or press Enter</strong><br>Those words aren't typed.</div></li>
+        </ol>
+        <label class="pick">Shortcut key <select id="hotkey"></select></label>
+      </div>
+      <div class="right">
+        <textarea id="try-box" placeholder="Click here, then hold the shortcut key and try: “Remind me to send the report on Friday.”"></textarea>
+        <p class="help" id="try-status"></p>
+      </div>
+    </section>
+
+    <section class="page center" data-page="voice">
+      <span class="soon">Coming later</span>
+      <h2>Only your voice</h2>
+      <p class="lede">In a later version you can say “Hey Jarvis” to start hands-free, and teach Jarvis your voice so
+        only you can. For now, use the shortcut key.</p>
+    </section>
+
+    <section class="page center" data-page="done">
+      <div class="tick" aria-hidden="true">✓</div>
+      <h2>You’re all set</h2>
+      <p class="lede">Jarvis lives in the system tray, behind the <span class="keycap">^</span> next to the clock.
+        Open this guide again from there or from Settings.</p>
+      <div class="card login">
+        <label for="launchAtLogin">Open Jarvis automatically when I log in</label>
+        <span class="switch"><input type="checkbox" id="launchAtLogin"><span></span></span>
+      </div>
+      <p class="help" id="done-error"></p>
+    </section>
   </main>
+
+  <footer>
+    <button class="btn" id="back">Back</button>
+    <span class="spacer"></span>
+    <button class="btn btn-primary" id="next">Get started</button>
+  </footer>
+
   <script src="welcome.js"></script>
 </body>
 </html>

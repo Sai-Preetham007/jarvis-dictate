@@ -137,7 +137,7 @@ where
 }
 
 /// Peak-ish microphone level for the overlay meter (RMS, scaled so quiet speech shows).
-fn level_of(samples: &[f32]) -> f32 {
+pub fn level_of(samples: &[f32]) -> f32 {
     let mean_sq = samples.iter().map(|s| s * s).sum::<f32>() / samples.len() as f32;
     (mean_sq.sqrt() * 4.0).min(1.0)
 }

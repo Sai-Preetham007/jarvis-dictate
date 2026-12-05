@@ -17,7 +17,7 @@ mod recognizer;
 pub mod testing;
 
 pub use controller::{Controller, Effect, InsertMode, Settings, State, Trigger};
-pub use driver::Dictation;
+pub use driver::{level_of, Dictation};
 pub use jarvis_core::TextEdit;
 pub use recognizer::{EngineRecognizer, PreviewConfig, RecognizerStats};
 

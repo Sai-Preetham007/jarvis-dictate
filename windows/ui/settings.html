@@ -86,14 +86,17 @@
     </section>
   </main>
 
-  <footer>
-    <span class="version" id="version"></span>
-    <span class="spacer"></span>
-    <button class="btn" id="welcome">Welcome Guide</button>
-    <button class="btn" id="diagnostics">Copy Diagnostics</button>
-  </footer>
-  <p class="credits">Speech recognition by NVIDIA Parakeet (CC-BY-4.0) and Moonshine, voice detection by Silero VAD (MIT),
-    through sherpa-onnx. Everything runs on this PC; nothing is sent anywhere.</p>
+  <section class="card about">
+    <h2>About</h2>
+    <p class="help"><span id="version"></span>. Everything runs on this PC; nothing is sent anywhere.</p>
+    <p class="help">Speech recognition uses NVIDIA <strong>Parakeet TDT-CTC 110M</strong> by NVIDIA, licensed under
+      CC&nbsp;BY&nbsp;4.0 (creativecommons.org/licenses/by/4.0), converted to ONNX for sherpa-onnx. Also: Moonshine
+      speech models, Silero VAD (MIT) and sherpa-onnx (Apache-2.0).</p>
+    <div class="actions">
+      <button class="btn" id="welcome">Welcome Guide</button>
+      <button class="btn" id="diagnostics">Copy Diagnostics</button>
+    </div>
+  </section>
 
   <script src="settings.js"></script>
 </body>

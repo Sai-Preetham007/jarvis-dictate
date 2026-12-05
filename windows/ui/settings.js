@@ -94,6 +94,8 @@ function wire() {
     page = await call("get_settings");
     render();
     wire();
+    // Something else (the welcome guide) may have changed settings while this was hidden.
+    window.addEventListener("focus", async () => { page = await call("get_settings"); render(); });
   } catch (e) {
     document.body.textContent = String(e);
   }

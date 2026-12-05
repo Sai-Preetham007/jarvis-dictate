@@ -71,6 +71,7 @@ jobs:
           python -I scripts/fetch-models.py --only parakeet,vad
       - name: Start the app once (--smoke) and check its log
         run: |
+          rm -rf "$APPDATA/Jarvis"   # a first launch: the welcome guide opens
           timeout 90 ./windows/src-tauri/target/release/jarvis-dictate.exe --smoke
           LOG="$APPDATA/Jarvis/logs/jarvis.log"
           cat "$LOG"
@@ -78,6 +79,10 @@ jobs:
           grep -q "smoke test done" "$LOG"
           grep -q "engine: parakeet, 2 thread(s), loaded" "$LOG"
           grep -q "hotkey hook installed" "$LOG"
+          # The welcome guide's pages ran in the real WebView2 and called back into the app.
+          for page in welcome mic try voice done; do grep -q "welcome page: $page" "$LOG"; done
+          grep -q "welcome guide done" "$LOG"
+          grep -q '"onboardingDone": true' "$APPDATA/Jarvis/settings.json"
       - name: Render the Settings, overlay and welcome pages (headless Edge)
         timeout-minutes: 8
         run: ./windows/preview/render-ci.sh

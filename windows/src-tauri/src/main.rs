@@ -8,6 +8,7 @@
 mod diagnostics;
 mod dictation;
 mod logs;
+mod mic_meter;
 mod settings;
 mod tray_icons;
 
@@ -31,6 +32,8 @@ struct AppState {
     tx: Mutex<Sender<Command>>,
     settings: Mutex<AppSettings>,
     engine_status: Arc<Mutex<String>>,
+    /// Running while the welcome guide shows its microphone page.
+    mic_meter: Mutex<Option<mic_meter::MicMeter>>,
 }
 
 impl AppState {
@@ -96,7 +99,13 @@ fn save_settings(
     settings: AppSettings,
     launch_at_login: bool,
 ) -> Result<(), String> {
-    let settings = settings.normalized();
+    let mut settings = settings.normalized();
+    // A page opened earlier holds an older copy: never un-finish the welcome guide.
+    settings.onboarding_done |= state
+        .settings
+        .lock()
+        .map(|s| s.onboarding_done)
+        .unwrap_or(false);
     settings
         .save(&settings_path())
         .map_err(|e| format!("Couldn't save the settings: {e}"))?;
@@ -127,6 +136,78 @@ fn open_mic_settings() {
 #[tauri::command]
 fn open_welcome(app: AppHandle) {
     open_page(&app, "welcome");
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct MicStatus {
+    blocked: bool,
+    message: String,
+    /// The default microphone's name, or empty when there is none.
+    device: String,
+}
+
+/// Polled every second by the welcome guide's microphone page.
+#[tauri::command]
+fn mic_status() -> MicStatus {
+    let (blocked, message) = mic_access();
+    #[cfg(windows)]
+    let device = jarvis_win::audio::default_input_name().unwrap_or_default();
+    #[cfg(not(windows))]
+    let device = String::new();
+    MicStatus {
+        blocked,
+        message,
+        device,
+    }
+}
+
+/// Which page of the welcome guide is showing (`welcome`, `mic`, `try`, `voice`, `done`):
+/// the mic meter runs only on `mic`, and dictation may type into the guide only on `try`.
+#[tauri::command]
+fn welcome_page(app: AppHandle, state: tauri::State<'_, AppState>, page: String) {
+    log(&format!("welcome page: {page}"));
+    if let Ok(mut meter) = state.mic_meter.lock() {
+        if page == "mic" {
+            if meter.is_none() {
+                *meter = Some(mic_meter::MicMeter::start(app.clone()));
+            }
+        } else {
+            *meter = None;
+        }
+    }
+    allow_typing_into_guide(&app, page == "try");
+}
+
+fn allow_typing_into_guide(app: &AppHandle, allow: bool) {
+    #[cfg(windows)]
+    jarvis_win::window::set_typable_own_window(
+        allow
+            .then(|| app.get_webview_window("welcome").and_then(|w| hwnd(&w)))
+            .flatten(),
+    );
+    #[cfg(not(windows))]
+    let _ = (app, allow);
+}
+
+/// The guide was closed (finished or not: it stays in the tray menu): stop the mic check and
+/// don't show it again at start.
+fn welcome_closed(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    if let Ok(mut meter) = state.mic_meter.lock() {
+        *meter = None;
+    }
+    allow_typing_into_guide(app, false);
+    let Ok(mut settings) = state.settings.lock() else {
+        return;
+    };
+    if !settings.onboarding_done {
+        settings.onboarding_done = true;
+        match settings.save(&settings_path()) {
+            Ok(()) => log("welcome guide done"),
+            Err(e) => log(&format!("couldn't save the settings: {e}")),
+        }
+    }
 }
 
 #[tauri::command]
@@ -196,7 +277,7 @@ fn open_page(app: &AppHandle, label: &str) {
     }
     let (url, title, w, h) = match label {
         "settings" => ("settings.html", "Jarvis Dictate Settings", 600.0, 720.0),
-        _ => ("welcome.html", "Welcome to Jarvis Dictate", 640.0, 560.0),
+        _ => ("welcome.html", "Welcome to Jarvis Dictate", 780.0, 600.0),
     };
     let built = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
         .title(title)
@@ -205,8 +286,17 @@ fn open_page(app: &AppHandle, label: &str) {
         .maximizable(false)
         .center()
         .build();
-    if let Err(e) = built {
-        log(&format!("couldn't open {label}: {e}"));
+    match built {
+        Ok(w) if label == "welcome" => {
+            let app = app.clone();
+            w.on_window_event(move |e| {
+                if matches!(e, tauri::WindowEvent::Destroyed) {
+                    welcome_closed(&app);
+                }
+            });
+        }
+        Ok(_) => {}
+        Err(e) => log(&format!("couldn't open {label}: {e}")),
     }
 }
 
@@ -340,6 +430,8 @@ fn main() {
             save_settings,
             open_mic_settings,
             open_welcome,
+            mic_status,
+            welcome_page,
             copy_diagnostics
         ])
         .setup(move |app| {
@@ -414,14 +506,31 @@ fn main() {
                 tx: Mutex::new(tx),
                 settings: Mutex::new(settings.clone()),
                 engine_status,
+                mic_meter: Mutex::new(None),
             });
             log("tray ready");
+            if !settings.onboarding_done {
+                open_page(&handle, "welcome");
+            }
 
             if smoke {
                 // CI: start everything, wait, quit cleanly.
                 let h = handle.clone();
                 std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_secs(8));
+                    use std::time::Duration;
+                    std::thread::sleep(Duration::from_secs(8));
+                    // Walk through the welcome guide (opened because this is a first launch)
+                    // so the page's scripts and commands are exercised in the real webview.
+                    for page in ["mic", "try", "voice", "done"] {
+                        if let Some(w) = h.get_webview_window("welcome") {
+                            let _ = w.eval(format!("window.jarvisGoTo('{page}')"));
+                        }
+                        std::thread::sleep(Duration::from_millis(1500));
+                    }
+                    if let Some(w) = h.get_webview_window("welcome") {
+                        let _ = w.close();
+                    }
+                    std::thread::sleep(Duration::from_secs(2));
                     let engine = h
                         .state::<AppState>()
                         .engine_status

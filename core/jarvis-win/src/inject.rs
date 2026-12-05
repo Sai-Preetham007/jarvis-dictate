@@ -489,6 +489,11 @@ mod win {
             .map_or_else(fallback, str::to_string)
     }
 
+    /// Own windows we never type into: everything of ours except the guide's "Try it" box.
+    fn is_refused_own_window(hwnd: HWND) -> bool {
+        is_own_window(hwnd) && !crate::window::is_typable_own_window(root(hwnd))
+    }
+
     /// A window of this process (the tray menu, Settings, the overlay).
     pub(crate) fn is_own_window(hwnd: HWND) -> bool {
         // SAFETY: no arguments.
@@ -755,7 +760,7 @@ mod win {
             if fg.is_null() {
                 return; // lock screen, UAC prompt or a window switch in progress: wait
             }
-            if is_own_window(fg) || crate::window::is_shell_window(fg as isize) {
+            if is_refused_own_window(fg) || crate::window::is_shell_window(fg as isize) {
                 // Jarvis's own tray menu or Settings, or the taskbar: never type into those;
                 // wait for the app the words are for.
                 return;
@@ -803,8 +808,9 @@ mod win {
     impl TextSink for SendInputSink {
         fn begin(&mut self) {
             let fg = foreground();
-            let usable =
-                !fg.is_null() && !is_own_window(fg) && !crate::window::is_shell_window(fg as isize);
+            let usable = !fg.is_null()
+                && !is_refused_own_window(fg)
+                && !crate::window::is_shell_window(fg as isize);
             self.target = usable.then(|| root(fg));
             self.target_app = if usable { app_name(fg) } else { String::new() };
             self.lock_pending = !usable;

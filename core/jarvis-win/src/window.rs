@@ -3,6 +3,8 @@
 //!
 //! Window handles are passed as `isize` (Tauri's `HWND.0`), so callers need no `windows-sys`.
 
+use std::sync::atomic::{AtomicIsize, Ordering};
+
 /// Window classes of the taskbar and the tray. Clicking the tray icon makes one of these the
 /// front window for a moment; they are never where words should go. (By class, not by
 /// process: File Explorer windows run in the same `explorer.exe` and are fine targets.)
@@ -14,6 +16,18 @@ pub fn is_shell_window_class(class: &str) -> bool {
             | "NotifyIconOverflowWindow"
             | "TopLevelWindowForOverflowXamlIsland"
     )
+}
+
+/// A window of our own process that dictation may type into: the welcome guide's "Try it" box
+/// (every other Jarvis window is refused, so words never land in Settings or the tray menu).
+static TYPABLE_OWN_WINDOW: AtomicIsize = AtomicIsize::new(0);
+
+pub fn set_typable_own_window(hwnd: Option<isize>) {
+    TYPABLE_OWN_WINDOW.store(hwnd.unwrap_or(0), Ordering::SeqCst);
+}
+
+pub fn is_typable_own_window(hwnd: isize) -> bool {
+    hwnd != 0 && TYPABLE_OWN_WINDOW.load(Ordering::SeqCst) == hwnd
 }
 
 #[cfg(windows)]
@@ -106,7 +120,16 @@ mod win {
 
 #[cfg(test)]
 mod tests {
-    use super::is_shell_window_class;
+    use super::{is_shell_window_class, is_typable_own_window, set_typable_own_window};
+
+    #[test]
+    fn only_the_chosen_own_window_is_typable() {
+        assert!(!is_typable_own_window(0));
+        set_typable_own_window(Some(42));
+        assert!(is_typable_own_window(42) && !is_typable_own_window(43));
+        set_typable_own_window(None);
+        assert!(!is_typable_own_window(42) && !is_typable_own_window(0));
+    }
 
     #[test]
     fn taskbar_and_tray_classes_are_not_typing_targets() {
