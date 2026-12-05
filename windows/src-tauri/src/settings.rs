@@ -94,6 +94,15 @@ impl AppSettings {
         self
     }
 
+    /// Falls back to Parakeet when the chosen engine's files aren't in this installation
+    /// (the installer ships only Parakeet), so a saved choice can never stop the app working.
+    pub fn with_installed_engine(mut self, moonshine_installed: bool) -> AppSettings {
+        if self.engine == "moonshine" && !moonshine_installed {
+            self.engine = AppSettings::default().engine;
+        }
+        self
+    }
+
     pub fn hotkey_choice(&self) -> HotkeyChoice {
         HotkeyChoice::parse(&self.hotkey).unwrap_or_default()
     }
@@ -132,6 +141,12 @@ impl AppSettings {
     pub fn needs_new_engine(&self, other: &AppSettings) -> bool {
         self.engine != other.engine || self.engine_threads != other.engine_threads
     }
+}
+
+/// Whether the Moonshine model's files are next to the app (or in the developer's vendor
+/// folder).
+pub fn moonshine_installed() -> bool {
+    jarvis_engine::ModelFiles::moonshine(&jarvis_engine::default_models_dir()).is_installed()
 }
 
 /// `%APPDATA%\Jarvis` on Windows. Elsewhere (developing the UI on a Mac) a folder in the
@@ -235,6 +250,18 @@ mod tests {
             AppSettings::load(&temp("missing").with_file_name("none.json")),
             AppSettings::default()
         );
+    }
+
+    #[test]
+    fn a_missing_engine_falls_back_to_parakeet() {
+        let s = AppSettings {
+            engine: "moonshine".into(),
+            ..AppSettings::default()
+        };
+        assert_eq!(s.clone().with_installed_engine(false).engine, "parakeet");
+        assert_eq!(s.with_installed_engine(true).engine, "moonshine");
+        let d = AppSettings::default();
+        assert_eq!(d.clone().with_installed_engine(false), d);
     }
 
     #[test]

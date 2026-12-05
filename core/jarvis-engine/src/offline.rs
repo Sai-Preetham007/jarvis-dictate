@@ -20,6 +20,25 @@ pub enum Model {
     },
 }
 
+impl Model {
+    /// The files the model needs.
+    pub fn files(&self) -> Vec<&PathBuf> {
+        match self {
+            Model::Parakeet { model, tokens } => vec![model, tokens],
+            Model::Moonshine {
+                encoder,
+                merged_decoder,
+                tokens,
+            } => vec![encoder, merged_decoder, tokens],
+        }
+    }
+
+    /// All of its files are there (the installer ships only Parakeet).
+    pub fn is_installed(&self) -> bool {
+        self.files().iter().all(|f| f.is_file())
+    }
+}
+
 /// Recognizer settings. Defaults are the benchmarked ones (`bench/configs/*.json`).
 #[derive(Clone, Debug)]
 pub struct OfflineConfig {

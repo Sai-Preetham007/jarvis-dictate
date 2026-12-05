@@ -9,6 +9,7 @@ mod diagnostics;
 mod dictation;
 mod logs;
 mod mic_meter;
+mod selftest;
 mod settings;
 mod tray_icons;
 
@@ -64,6 +65,8 @@ struct SettingsPage {
     engine_status: String,
     mic_blocked: bool,
     mic_message: String,
+    /// The installer ships only Parakeet; the choice is greyed out without the files.
+    moonshine_installed: bool,
 }
 
 #[tauri::command]
@@ -89,6 +92,7 @@ fn get_settings(app: AppHandle, state: tauri::State<'_, AppState>) -> SettingsPa
             .unwrap_or_default(),
         mic_blocked,
         mic_message,
+        moonshine_installed: settings::moonshine_installed(),
     }
 }
 
@@ -99,7 +103,9 @@ fn save_settings(
     settings: AppSettings,
     launch_at_login: bool,
 ) -> Result<(), String> {
-    let mut settings = settings.normalized();
+    let mut settings = settings
+        .normalized()
+        .with_installed_engine(settings::moonshine_installed());
     // A page opened earlier holds an older copy: never un-finish the welcome guide.
     settings.onboarding_done |= state
         .settings
@@ -411,11 +417,17 @@ fn tray_icons() -> Vec<(TrayLook, Image<'static>)> {
 }
 
 fn main() {
-    let smoke = std::env::args().any(|a| a == "--smoke");
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let smoke = args.iter().any(|a| a == "--smoke");
     let data = settings::data_dir();
     let _ = logs::init(&data.join("logs"));
     log(&format!("Jarvis Dictate {VERSION} starting"));
-    let settings = AppSettings::load(&settings_path());
+    // Before anything of the UI: no tray, no single instance, no windows.
+    if let Some(i) = args.iter().position(|a| a == "--self-test") {
+        std::process::exit(selftest::run(args.get(i + 1).map(std::path::PathBuf::from)));
+    }
+    let settings =
+        AppSettings::load(&settings_path()).with_installed_engine(settings::moonshine_installed());
 
     tauri::Builder::default()
         // First: a second launch just opens Settings in the running app.

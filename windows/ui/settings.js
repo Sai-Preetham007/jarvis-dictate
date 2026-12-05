@@ -13,7 +13,8 @@ const demoPage = {
   hotkeys: [["right-ctrl", "Right Ctrl"], ["right-alt", "Right Alt (US-style layouts only)"], ["caps-lock", "Caps Lock"],
     ["insert", "Insert"], ...Array.from({ length: 12 }, (_, i) => [`f${i + 13}`, `F${i + 13}`])].map(([id, title]) => ({ id, title })),
   silenceChoices: [2, 3, 5, 8, 12],
-  version: "0.1.0",
+  version: "1.0.0-alpha.1",
+  moonshineInstalled: false,
   engineStatus: "parakeet, 2 thread(s), loaded in 4.2 s",
   micBlocked: new URLSearchParams(location.search).has("micblocked"),
   micMessage: "Desktop apps can't use the microphone. Turn on \"Let desktop apps access your microphone\" in Settings → Privacy & security → Microphone.",
@@ -45,6 +46,12 @@ function render() {
   document.querySelectorAll("input[name=insertMode]").forEach((r) => (r.checked = r.value === s.insertMode));
   document.querySelectorAll("input[name=engine]").forEach((r) => (r.checked = r.value === s.engine));
   for (const id of ["livePreview", "playSounds", "showOverlay"]) $(id).checked = !!s[id];
+  const moonshine = document.querySelector("input[name=engine][value=moonshine]");
+  moonshine.disabled = !page.moonshineInstalled;
+  moonshine.closest(".choice").classList.toggle("unavailable", !page.moonshineInstalled);
+  $("moonshine-note").textContent = page.moonshineInstalled
+    ? "Uses less memory. Less accurate in noise."
+    : "Not included in this version.";
   $("launchAtLogin").checked = page.launchAtLogin;
   $("engine-status").textContent = `Engine: ${page.engineStatus}`;
   $("version").textContent = `Version ${page.version}`;

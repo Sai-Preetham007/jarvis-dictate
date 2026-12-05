@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Jarvis Dictate",
+    "shortDescription": "Offline voice typing for Windows",
+    "resources": {
+      "../../vendor/engine/windows-x64/lib/sherpa-onnx-c-api.dll": "sherpa-onnx-c-api.dll",
+      "../../vendor/engine/windows-x64/lib/onnxruntime.dll": "onnxruntime.dll",
+      "../../vendor/models/silero_vad.onnx": "models/silero_vad.onnx",
+      "../../vendor/models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/model.int8.onnx": "models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/model.int8.onnx",
+      "../../vendor/models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/tokens.txt": "models/sherpa-onnx-nemo-parakeet_tdt_ctc_110m-en-36000-int8/tokens.txt",
+      "../../core/jarvis-engine/check-clips/13.wav": "selftest.wav",
+      "../THIRD-PARTY-NOTICES.txt": "THIRD-PARTY-NOTICES.txt",
+      "../../LICENSE": "LICENSE.txt"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "installer-hooks.nsh"
+      }
+    }
+  }
+}

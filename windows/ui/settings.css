@@ -27,6 +27,7 @@ select:disabled { opacity: 0.5; }
 .choice { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: var(--radius-control); border: 1px solid var(--hairline-strong); background: var(--raised); cursor: pointer; }
 .choice:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .choice input { accent-color: var(--accent); margin-top: 3px; }
+.choice.unavailable { opacity: 0.5; cursor: default; }
 .choice em { font-style: normal; font-size: 11px; color: var(--accent-text); margin-left: 4px; }
 .choice small { color: var(--text-2); font-size: 12px; }
 .notice .btn { flex: none; white-space: nowrap; }

@@ -25,3 +25,4 @@ __pycache__/
 windows/src-tauri/target/
 windows/src-tauri/gen/
 windows/preview/out/
+dist/
