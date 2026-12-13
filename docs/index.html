@@ -344,6 +344,32 @@ kbd { font: 600 0.85rem/1 var(--body); color: var(--ink); background: linear-gra
 .offer-line { margin-top: 0.5rem; font-weight: 600; }
 .offer-body p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
 .platform-note { max-width: 34rem; }
+.plans { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.plans-title { grid-column: 1 / -1; margin: 0; font: 600 0.78rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--lilac); }
+.plan { display: grid; gap: 0.5rem; align-content: start; padding: 1.1rem 1.2rem; border-radius: 20px; background: rgba(14, 13, 36, 0.55); box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.32); }
+.plan b { color: #fff; font-size: 1.05rem; }
+.plan-price { font: 700 1.9rem/1 var(--display); letter-spacing: -0.03em; }
+.plan-price small { font: 500 0.85rem/1 var(--body); color: var(--muted); letter-spacing: 0; margin-left: 0.35rem; }
+.plan p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+.plan:has(.plan-buy:not([hidden])) { display: flex; flex-direction: column; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+.foot-links a { color: inherit; }
+.legal { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; line-height: 1.65; }
+.legal h1 { font: 700 2rem/1.15 var(--display); }
+.legal h2 { font: 600 1.2rem/1.3 var(--display); margin-top: 2rem; }
+.legal a { color: #c9adff; overflow-wrap: anywhere; }
+.plan-buy { margin-top: auto; width: 100%; justify-content: center; }
+.buy-form { grid-column: 1 / -1; display: grid; gap: 0.8rem; max-width: 34rem; padding: 1.2rem 1.3rem; border-radius: 20px; background: rgba(14, 13, 36, 0.7); box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.4); }
+.buy-form[hidden], .plan-buy[hidden], .buy-error[hidden] { display: none; }
+.buy-title { margin: 0; font: 600 1.1rem/1.2 var(--display); }
+.buy-form label { display: grid; gap: 0.35rem; font-size: 0.9rem; color: var(--muted); }
+.buy-form input { font: 500 1rem/1.2 var(--body); color: #fff; padding: 0.75rem 0.9rem; border-radius: 12px; border: 1px solid rgba(182, 143, 246, 0.45); background: rgba(8, 7, 24, 0.7); }
+.buy-help { margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+.buy-error { margin: 0; color: #ffb4a8; font-size: 0.9rem; }
+.buy-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
+.plans-note { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
+@media (max-width: 980px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .plans { grid-template-columns: minmax(0, 1fr); } }
 .platforms { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 0.4rem; }
 .platform { display: grid; gap: 0.7rem; align-content: start; padding: 1.1rem 1.2rem; border-radius: 20px; background: rgba(14, 13, 36, 0.55); box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.32); }
 .platform.soon { box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.18); }
@@ -455,7 +481,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
           </figure>
           <div class="chip c1" aria-hidden="true"><div><span class="icon3d xs"><svg class="ico"><use href="#i-shield"/></svg></span><span>Voice matched<small>You · 0.84</small></span></div></div>
           <div class="chip c2" aria-hidden="true"><div><kbd>Right ⌥</kbd><span>Hold to talk<small>or say “Hey Jarvis”</small></span></div></div>
-          <div class="chip c3" aria-hidden="true"><div><span class="icon3d xs"><svg class="ico"><use href="#i-offline"/></svg></span><span>Works offline<small>0 servers</small></span></div></div>
+          <div class="chip c3" aria-hidden="true"><div><span class="icon3d xs"><svg class="ico"><use href="#i-offline"/></svg></span><span>Works offline<small>on your device</small></span></div></div>
         </div>
       </div>
     </div>
@@ -574,13 +600,13 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
       <div class="head center reveal">
         <span class="eyebrow">Private by design</span>
         <h2>Your words stay on your Mac.</h2>
-        <p class="lede">Jarvis uses Apple's on-device speech recognition. Your audio is never uploaded, and there's no account to create.</p>
+        <p class="lede">Jarvis uses Apple's on-device speech recognition. Your audio is never uploaded, and the free plan needs no account.</p>
       </div>
       <div class="facts">
-        <div class="tilt reveal" data-tilt><div class="card fact"><span class="big grad">0</span><p>servers. Jarvis has no cloud and sends nothing anywhere.</p></div></div>
-        <div class="tilt reveal" data-tilt style="--d: .08s"><div class="card fact"><span class="big grad">0</span><p>accounts or sign-ins. Open it and start talking.</p></div></div>
+        <div class="tilt reveal" data-tilt><div class="card fact"><span class="big grad">0</span><p>audio or text uploaded. Speech is recognised on your Mac, never in the cloud.</p></div></div>
+        <div class="tilt reveal" data-tilt style="--d: .08s"><div class="card fact"><span class="big grad">0</span><p>accounts needed for the free plan. Open it and start talking. You sign in only if you buy a plan.</p></div></div>
         <div class="tilt reveal" data-tilt style="--d: .16s"><div class="card fact"><span class="big grad">1×</span><p>download of Apple's speech model, the first time. After that it works with Wi-Fi off.</p></div></div>
-        <div class="tilt reveal" data-tilt style="--d: .24s"><div class="card fact"><span class="big grad">∞</span><p>no time limit or word cap. Dictate a sentence or a whole chapter.</p></div></div>
+        <div class="tilt reveal" data-tilt style="--d: .24s"><div class="card fact"><span class="big grad">3k</span><p>free words every week once the launch offer ends, at full quality with every feature. During the launch offer there is no cap.</p></div></div>
       </div>
     </div>
   </section>
@@ -595,7 +621,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
             <div class="offer-body">
               <div class="price grad">Free</div>
               <div class="offer-line">For a limited time · every feature</div>
-              <p>No account. No credit card. Paid plans come later; we will announce them here and in the app first.</p>
+              <p>No account. No credit card. When the offer ends you keep a free plan of 3,000 words a week. We will announce the end date here and in the app at least 30 days before it.</p>
             </div>
           </div>
           <p class="checkout-note platform-note">Windows downloads a one-time speech model on first start (about 100 to 450 MB) and updates itself. Neither app is signed with a paid certificate yet, so your system may ask you to confirm the first time.</p>
@@ -608,8 +634,24 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
           <li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Automatic punctuation, no time limits</li>
           <li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Optional on-device accuracy upgrade for held recordings (one-time 480 MB download)</li>
           <li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Hold the key and choose what to capture: your voice, other voices, or Mac audio</li>
-          <li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Runs offline, with no account</li>
+          <li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Runs offline; no account for the free plan</li>
         </ul>
+        <div class="plans" role="list" aria-label="Plans after the launch offer">
+          <p class="plans-title">After the launch offer ends</p>
+          <div class="plan" role="listitem"><b>Free</b><span class="plan-price">₹0</span><p>3,000 words a week at full quality. When you reach the limit, dictation pauses until Monday.</p></div>
+          <div class="plan" role="listitem"><b>Weekly</b><span class="plan-price">₹39<small>/week</small></span><p>Unlimited dictation, one week at a time. Cancel any time; it works until the end of the week you paid for.</p><button class="btn btn-primary plan-buy" type="button" data-plan="weekly" hidden>Buy weekly</button></div>
+          <div class="plan" role="listitem"><b>Monthly</b><span class="plan-price">₹99<small>/month</small></span><p>Unlimited dictation. Cancel any time; it works until the end of the month you paid for.</p><button class="btn btn-primary plan-buy" type="button" data-plan="monthly" hidden>Buy monthly</button></div>
+          <div class="plan" role="listitem"><b>Yearly</b><span class="plan-price">₹799<small>/year</small></span><p>Unlimited dictation, about a third less than paying monthly.</p><button class="btn btn-primary plan-buy" type="button" data-plan="yearly" hidden>Buy yearly</button></div>
+          <form class="buy-form" id="buyForm" hidden novalidate>
+            <p class="buy-title" id="buyTitle">Buy</p>
+            <label>Your email<input type="email" id="buyEmail" autocomplete="email" required></label>
+            <label>Type it again<input type="email" id="buyEmail2" autocomplete="off" required></label>
+            <p class="buy-help">Use the email you will sign in to Jarvis with. Your plan is linked to it. Check it twice: a wrong email means your plan cannot be found.</p>
+            <p class="buy-error" id="buyError" role="alert" hidden></p>
+            <div class="buy-actions"><button class="btn btn-primary" type="submit" id="buyGo">Continue to payment</button><button class="btn btn-ghost" type="button" id="buyCancel">Cancel</button></div>
+          </form>
+          <p class="plans-note" id="plansNote">Paid plans are not on sale yet and nothing is charged now. Payments will be taken by Razorpay. A paid plan is tied to the email you pay with, so use that same email when you sign in to the app. One plan works on up to 3 of your computers.</p>
+        </div>
         <div class="platforms" role="list" aria-label="Download Jarvis Dictate">
           <div class="platform" role="listitem">
             <div class="plat-head"><svg class="plat-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>macOS</b></div>
@@ -654,7 +696,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
         </details>
         <details class="reveal">
           <summary>Is it free?</summary>
-          <p>Yes, for now. Jarvis is free during our launch offer, with every feature included, no account and no credit card. The offer is for a limited time: paid plans for students will start later, and we will announce them here and in the app before they do. Nothing is ever charged automatically.</p>
+          <p>Yes, for now. Jarvis is free during our launch offer, with every feature included and no cap on words. The offer is for a limited time. When it ends, a free plan of 3,000 words a week stays free at full quality, and unlimited dictation costs ₹39 a week, ₹99 a month or ₹799 a year. We will announce the end date here and in the app at least 30 days ahead, and nothing is ever charged automatically before then.</p>
         </details>
         <details class="reveal">
           <summary>Does it run on Windows, Android or iOS?</summary>
@@ -669,8 +711,12 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
           <p>Jarvis isn't registered with Apple yet, so macOS asks you to confirm the first time. Click Done on the warning, open System Settings → Privacy &amp; Security, scroll down, click Open Anyway and confirm. You only do this once.</p>
         </details>
         <details class="reveal">
-          <summary>Does it need the internet?</summary>
-          <p>Only once, so macOS can download Apple's speech model for your language. After that, Jarvis works fully offline.</p>
+          <summary>Does it need the internet, and what does it send?</summary>
+          <p>Only once to download Apple's speech model for your language. After that, dictation works fully offline. Your audio and your text never leave your computer. The app also checks once a day with the Jarvis licence server for public settings, such as when the launch offer ends. If you sign in to a paid plan, it sends your email address and a random ID for your computer, and nothing else. Details are in the <a href="privacy.html">privacy notice</a>.</p>
+        </details>
+        <details class="reveal">
+          <summary>Which email should I pay with?</summary>
+          <p>The email you will sign in with. A paid plan is linked to the email you pay with, and the app asks you to confirm that email with a 6-digit code. If the emails differ, the app will not find your plan.</p>
         </details>
         <details class="reveal">
           <summary>What happens if someone else says “Hey Jarvis”?</summary>
@@ -697,6 +743,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
   <div class="wrap">
     <a class="brand" href="#top"><img src="img/icon-64.png" alt="" width="30" height="30">Jarvis Dictate</a>
     <span>© 2026 Jarvis. Speech recognition by Apple, on-device.</span>
+    <span class="foot-links"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a> <a href="contact.html">Contact</a></span>
   </div>
 </footer>
 
@@ -841,6 +888,43 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matc
     }
   }
   loop();
+})();
+</script>
+
+<script>
+// Buy buttons. Off until paid plans are on sale: set CHECKOUT_ON to true then.
+(function () {
+  var CHECKOUT_ON = false;
+  var API = "https://licence.jarvisdictate.com";
+  if (!CHECKOUT_ON) return;
+  var form = document.getElementById("buyForm"), err = document.getElementById("buyError"), plan = "";
+  var names = { weekly: "weekly plan, ₹39 a week", monthly: "monthly plan, ₹99 a month", yearly: "yearly plan, ₹799 a year" };
+  document.querySelectorAll(".plan-buy").forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      plan = b.getAttribute("data-plan");
+      document.getElementById("buyTitle").textContent = "Buy the " + names[plan];
+      err.hidden = true; form.hidden = false; document.getElementById("buyEmail").focus();
+    });
+  });
+  document.getElementById("plansNote").textContent = "Payments are taken by Razorpay. A paid plan is tied to the email you pay with, so use that same email when you sign in to the app. One plan works on up to 3 of your computers.";
+  document.getElementById("buyCancel").addEventListener("click", function () { form.hidden = true; });
+  function show(msg) { err.textContent = msg; err.hidden = false; }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var a = document.getElementById("buyEmail").value.trim(), b = document.getElementById("buyEmail2").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)) return show("Enter a valid email address.");
+    if (a.toLowerCase() !== b.toLowerCase()) return show("The two email addresses are not the same.");
+    var go = document.getElementById("buyGo"); go.disabled = true; err.hidden = true;
+    fetch(API + "/v1/checkout/start", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ email: a, email_confirm: b, plan: plan }), signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (r) {
+        go.disabled = false;
+        if (r.ok && r.j.url && /^https:\/\/(rzp\.io|[a-z0-9.-]*razorpay\.com)\//.test(r.j.url)) { window.location.href = r.j.url; return; }
+        show(r.j && r.j.message ? r.j.message : "Something went wrong. Try again.");
+      })
+      .catch(function () { go.disabled = false; show("Could not reach the payment service. Check your connection and try again."); });
+  });
 })();
 </script>
 
