@@ -344,20 +344,46 @@ kbd { font: 600 0.85rem/1 var(--body); color: var(--ink); background: linear-gra
 .offer-line { margin-top: 0.5rem; font-weight: 600; }
 .offer-body p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.92rem; line-height: 1.55; }
 .platform-note { max-width: 34rem; }
-.plans { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.plans { grid-column: 1 / -1; display: grid; gap: 1rem; }
 .plans-title { grid-column: 1 / -1; margin: 0; font: 600 0.78rem/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--lilac); }
-.plan { display: grid; gap: 0.5rem; align-content: start; padding: 1.1rem 1.2rem; border-radius: 20px; background: rgba(14, 13, 36, 0.55); box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.32); }
-.plan b { color: #fff; font-size: 1.05rem; }
-.plan-price { font: 700 1.9rem/1 var(--display); letter-spacing: -0.03em; }
-.plan-price small { font: 500 0.85rem/1 var(--body); color: var(--muted); letter-spacing: 0; margin-left: 0.35rem; }
-.plan p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
-.plan .plan-other { font-size: 0.8rem; }
-.plan .plan-other span { white-space: nowrap; }
-.plan ul { margin: 0.2rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.86rem; line-height: 1.5; display: grid; gap: 0.25rem; }
-.plan .soon { display: inline-block; margin-left: 0.3rem; padding: 0.05rem 0.4rem; border-radius: 999px; font: 600 0.66rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.45); }
-.plan.top { box-shadow: inset 0 0 0 1.5px rgba(182, 143, 246, 0.85); }
-.plan-buys { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.plan:has(.plan-buy:not([hidden])) { display: flex; flex-direction: column; }
+.tiers { perspective: 1600px; perspective-origin: 50% 30%; display: grid; gap: 0.9rem; }
+.tier { --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 50%; position: relative; display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.2rem; align-items: center; padding: 1.1rem 1.2rem; border-radius: 20px;
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgba(182, 143, 246, 0.16), transparent 60%), rgba(14, 13, 36, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.32), 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform 0.18s ease-out, box-shadow 0.25s;
+  animation: tier-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i) * 0.14s); }
+@keyframes tier-rise { from { opacity: 0; transform: translateY(46px) rotateX(-22deg) scale(0.96); } to { opacity: 1; } }
+.tier:hover { box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.6), 0 30px 60px -24px rgba(124, 92, 255, 0.55); }
+.tier.top { background: radial-gradient(420px circle at var(--mx) var(--my), rgba(182, 143, 246, 0.2), transparent 60%), #0f0e28; box-shadow: 0 0 40px -12px rgba(167, 119, 255, 0.55), 0 18px 40px -22px rgba(0, 0, 0, 0.8); }
+.tier.top::before { content: ""; position: absolute; inset: 0; border-radius: 20px; padding: 2px; pointer-events: none;
+  background: linear-gradient(120deg, #8b5cf6, #f0abfc, #60a5fa, #8b5cf6) 0 0 / 300% 100%; animation: tier-flow 5s linear infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+@keyframes tier-flow { to { background-position: 300% 0; } }
+.tier-copy { transform: translateZ(22px); }
+.tier h3 { margin: 0; color: #fff; font: 700 1.25rem var(--display); }
+.tier-tag { color: var(--lilac); font-size: 0.85rem; margin: 0.1rem 0 0.6rem; }
+.tier ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.32rem; color: var(--muted); font-size: 0.86rem; }
+.tier li { display: grid; grid-template-columns: 1.1rem 1fr; opacity: 0; animation: tier-pop 0.5s ease-out forwards; animation-delay: calc(var(--i) * 0.14s + 0.5s + var(--k) * 0.09s); }
+@keyframes tier-pop { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; } }
+.tier li::before { content: "+"; color: #7ee0a8; font-weight: 700; display: inline-block; animation: tier-bob 2.6s ease-in-out infinite; animation-delay: calc(var(--k) * 0.3s); }
+@keyframes tier-bob { 50% { transform: translateY(-2px) scale(1.25); } }
+.tier-incl { margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed rgba(182, 143, 246, 0.3); color: var(--muted); font-size: 0.82rem; }
+.tier-incl::before { content: "✓ "; color: #7ee0a8; }
+.soon-tag { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; font: 600 0.64rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); white-space: nowrap;
+  box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.45); background: linear-gradient(100deg, transparent 30%, rgba(182, 143, 246, 0.35) 50%, transparent 70%) 200% 0 / 250% 100%; animation: tier-shine 3.2s linear infinite; }
+@keyframes tier-shine { to { background-position: -100% 0; } }
+.tier-per { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; transform-style: preserve-3d; }
+.tier-t { border-radius: 14px; padding: 0.8rem 0.3rem; text-align: center; display: grid; gap: 0.3rem; align-content: start;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)); box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.35), 0 14px 18px -10px rgba(0, 0, 0, 0.7);
+  transform: translateZ(34px); transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.22s; }
+.tier-t:hover { transform: translateZ(70px) scale(1.07) rotateX(-6deg); box-shadow: inset 0 0 0 1px rgba(240, 171, 252, 0.8), 0 26px 30px -12px rgba(124, 92, 255, 0.6); }
+.tier-t small { color: var(--muted); font-size: 0.75rem; }
+.tier-t b { font: 700 1.4rem/1 var(--display); color: #fff; }
+.tier.top .tier-t b { background: linear-gradient(90deg, #fff, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tier-t .plan-buy { margin: 0.35rem 0.5rem 0; width: auto; padding: 0.45rem 0.6rem; font-size: 0.8rem; }
+.js .tiers:not(.in) .tier, .js .tiers:not(.in) .tier li { animation-play-state: paused; }
+@media (max-width: 760px) { .tier { grid-template-columns: minmax(0, 1fr); } .tier-per { margin-top: 0.4rem; } }
+@media (prefers-reduced-motion: reduce) { .tier, .tier li, .tier li::before, .soon-tag, .tier.top::before { animation: none !important; opacity: 1; } .tier { transform: none !important; } .tier-t { transform: none; } }
 .foot-links { display: flex; flex-wrap: wrap; gap: 1rem; }
 .foot-links a { color: inherit; }
 .legal { max-width: 46rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; line-height: 1.65; }
@@ -374,8 +400,6 @@ kbd { font: 600 0.85rem/1 var(--body); color: var(--ink); background: linear-gra
 .buy-error { margin: 0; color: #ffb4a8; font-size: 0.9rem; }
 .buy-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 .plans-note { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
-@media (max-width: 980px) { .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .plans { grid-template-columns: minmax(0, 1fr); } }
 .platforms { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-top: 0.4rem; }
 .platform { display: grid; gap: 0.7rem; align-content: start; padding: 1.1rem 1.2rem; border-radius: 20px; background: rgba(14, 13, 36, 0.55); box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.32); }
 .platform.soon { box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.18); }
@@ -644,10 +668,12 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
         </ul>
         <div class="plans" role="list" aria-label="Plans after the launch offer">
           <p class="plans-title">After the launch offer ends</p>
-          <div class="plan" role="listitem"><b>Free</b><span class="plan-price">₹0</span><ul><li>3,000 words a week at full quality</li><li>Real-time dictation in every app, offline</li></ul><p>At the limit, dictation pauses until Monday.</p></div>
-          <div class="plan" role="listitem"><b>Lite</b><span class="plan-price">₹59<small>/month</small></span><p class="plan-other">or <span>₹29 a week</span> · <span>₹499 a year</span></p><ul><li>20,000 words a week</li><li>Everything in Free</li></ul><div class="plan-buys"><button class="btn btn-primary plan-buy" type="button" data-plan="lite-weekly" hidden>Week</button><button class="btn btn-primary plan-buy" type="button" data-plan="lite-monthly" hidden>Month</button><button class="btn btn-primary plan-buy" type="button" data-plan="lite-yearly" hidden>Year</button></div></div>
-          <div class="plan" role="listitem"><b>Plus</b><span class="plan-price">₹99<small>/month</small></span><p class="plan-other">or <span>₹39 a week</span> · <span>₹799 a year</span></p><ul><li>Unlimited words</li><li>“Hey Jarvis” and voice lock (Mac; Windows coming)</li><li>Hold the key to capture your computer’s audio too</li></ul><div class="plan-buys"><button class="btn btn-primary plan-buy" type="button" data-plan="plus-weekly" hidden>Week</button><button class="btn btn-primary plan-buy" type="button" data-plan="plus-monthly" hidden>Month</button><button class="btn btn-primary plan-buy" type="button" data-plan="plus-yearly" hidden>Year</button></div></div>
-          <div class="plan top" role="listitem"><b>Pro</b><span class="plan-price">₹199<small>/month</small></span><p class="plan-other">or <span>₹79 a week</span> · <span>₹1,599 a year</span></p><ul><li>Everything in Plus</li><li>Your own words and names, so it stops mishearing them<span class="soon">Soon</span></li><li>Audio file to text, on your computer<span class="soon">Soon</span></li></ul><div class="plan-buys"><button class="btn btn-primary plan-buy" type="button" data-plan="pro-weekly" hidden>Week</button><button class="btn btn-primary plan-buy" type="button" data-plan="pro-monthly" hidden>Month</button><button class="btn btn-primary plan-buy" type="button" data-plan="pro-yearly" hidden>Year</button></div></div>
+          <div class="tiers" role="list">
+          <div class="tier" role="listitem" style="--i:0"><div class="tier-copy"><h3>Free</h3><div class="tier-tag">To try it out</div><ul><li style="--k:0"><span>3,000 words a week at full quality</span></li><li style="--k:1"><span>Real-time dictation in every app, offline</span></li><li style="--k:2"><span>Automatic punctuation</span></li><li style="--k:3"><span>Hold-to-talk or tap-to-toggle</span></li></ul></div><div class="tier-per"><div class="tier-t" style="grid-column:1/-1"><small>always</small><b>₹0</b></div></div></div>
+          <div class="tier" role="listitem" style="--i:1"><div class="tier-copy"><h3>Lite</h3><div class="tier-tag">For light use</div><ul><li style="--k:0"><span>20,000 words a week</span></li><li style="--k:1"><span>Works on up to 3 computers</span></li></ul><div class="tier-incl">Includes all Free features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹29</b><button class="btn btn-primary plan-buy" type="button" data-plan="lite-weekly" hidden>Buy</button></div><div class="tier-t"><small>month</small><b>₹59</b><button class="btn btn-primary plan-buy" type="button" data-plan="lite-monthly" hidden>Buy</button></div><div class="tier-t"><small>year</small><b>₹499</b><button class="btn btn-primary plan-buy" type="button" data-plan="lite-yearly" hidden>Buy</button></div></div></div>
+          <div class="tier" role="listitem" style="--i:2"><div class="tier-copy"><h3>Plus</h3><div class="tier-tag">For everyday work</div><ul><li style="--k:0"><span>Unlimited words</span></li><li style="--k:1"><span>“Hey Jarvis” wake phrase (Mac; Windows coming)</span></li><li style="--k:2"><span>Voice lock that answers only to you (Mac; Windows coming)</span></li><li style="--k:3"><span>Capture your computer’s audio too</span></li></ul><div class="tier-incl">Includes all Lite features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹39</b><button class="btn btn-primary plan-buy" type="button" data-plan="plus-weekly" hidden>Buy</button></div><div class="tier-t"><small>month</small><b>₹99</b><button class="btn btn-primary plan-buy" type="button" data-plan="plus-monthly" hidden>Buy</button></div><div class="tier-t"><small>year</small><b>₹799</b><button class="btn btn-primary plan-buy" type="button" data-plan="plus-yearly" hidden>Buy</button></div></div></div>
+          <div class="tier top" role="listitem" style="--i:3"><div class="tier-copy"><h3>Pro</h3><div class="tier-tag">For power users</div><ul><li style="--k:0"><span>Your own words and names <span class="soon-tag">Soon</span></span></li><li style="--k:1"><span>Audio file to text, on your computer <span class="soon-tag">Soon</span></span></li></ul><div class="tier-incl">Includes all Plus features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹79</b><button class="btn btn-primary plan-buy" type="button" data-plan="pro-weekly" hidden>Buy</button></div><div class="tier-t"><small>month</small><b>₹199</b><button class="btn btn-primary plan-buy" type="button" data-plan="pro-monthly" hidden>Buy</button></div><div class="tier-t"><small>year</small><b>₹1,599</b><button class="btn btn-primary plan-buy" type="button" data-plan="pro-yearly" hidden>Buy</button></div></div></div>
+          </div>
           <form class="buy-form" id="buyForm" hidden novalidate>
             <p class="buy-title" id="buyTitle">Buy</p>
             <label>Your email<input type="email" id="buyEmail" autocomplete="email" required></label>
@@ -894,6 +920,27 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matc
     }
   }
   loop();
+})();
+</script>
+
+<script>
+// Plan boxes: start the entrance when they scroll into view, and tilt toward the pointer (mouse only).
+(function () {
+  var tiers = document.querySelector(".tiers");
+  if (!tiers) return;
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (es, io) { if (es[0].isIntersecting) { tiers.classList.add("in"); io.disconnect(); } }, { threshold: 0.15 }).observe(tiers);
+  } else { tiers.classList.add("in"); }
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (calm || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  tiers.querySelectorAll(".tier").forEach(function (r) {
+    r.addEventListener("mousemove", function (e) {
+      var b = r.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height;
+      r.style.setProperty("--ry", ((x - 0.5) * 9) + "deg"); r.style.setProperty("--rx", ((0.5 - y) * 6) + "deg");
+      r.style.setProperty("--mx", (x * 100) + "%"); r.style.setProperty("--my", (y * 100) + "%");
+    });
+    r.addEventListener("mouseleave", function () { r.style.setProperty("--rx", "0deg"); r.style.setProperty("--ry", "0deg"); });
+  });
 })();
 </script>
 
