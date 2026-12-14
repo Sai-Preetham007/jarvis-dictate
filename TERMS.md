@@ -7,7 +7,10 @@ During the launch offer you may download and use Jarvis Dictate free of charge f
 ## Plans after the launch offer
 
 - **Free:** 3,000 words a week at full quality. At the limit, dictation pauses until Monday.
-- **Paid:** ₹39 a week, ₹99 a month or ₹799 a year. A paid plan removes the weekly limit and works on up to 3 of your computers. Prices and plans may change for new purchases; a change never alters a period you have already paid for.
+- **Lite:** ₹29 a week, ₹59 a month or ₹499 a year. 20,000 words a week.
+- **Plus:** ₹39 a week, ₹99 a month or ₹799 a year. Unlimited words, plus "Hey Jarvis", voice lock and audio capture where the app offers them.
+- **Pro:** ₹79 a week, ₹199 a month or ₹1,599 a year. Everything in Plus, plus the Pro features listed on the website as they become available.
+- A paid plan works on up to 3 of your computers. Prices and plans may change for new purchases; a change never alters a period you have already paid for.
 - A weekly, monthly or yearly plan renews automatically through Razorpay until you cancel it. After you cancel, it keeps working until the end of the period you paid for.
 - Refunds and cancellation: see the [refund policy](REFUNDS.md).
 - A paid plan is linked to the email you pay with. Sign in to the app with that same email.

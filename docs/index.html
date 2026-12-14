@@ -351,6 +351,12 @@ kbd { font: 600 0.85rem/1 var(--body); color: var(--ink); background: linear-gra
 .plan-price { font: 700 1.9rem/1 var(--display); letter-spacing: -0.03em; }
 .plan-price small { font: 500 0.85rem/1 var(--body); color: var(--muted); letter-spacing: 0; margin-left: 0.35rem; }
 .plan p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+.plan .plan-other { font-size: 0.8rem; }
+.plan .plan-other span { white-space: nowrap; }
+.plan ul { margin: 0.2rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.86rem; line-height: 1.5; display: grid; gap: 0.25rem; }
+.plan .soon { display: inline-block; margin-left: 0.3rem; padding: 0.05rem 0.4rem; border-radius: 999px; font: 600 0.66rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); box-shadow: inset 0 0 0 1px rgba(182, 143, 246, 0.45); }
+.plan.top { box-shadow: inset 0 0 0 1.5px rgba(182, 143, 246, 0.85); }
+.plan-buys { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .plan:has(.plan-buy:not([hidden])) { display: flex; flex-direction: column; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 1rem; }
 .foot-links a { color: inherit; }
@@ -624,7 +630,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
               <p>No account. No credit card. When the offer ends you keep a free plan of 3,000 words a week. We will announce the end date here and in the app at least 30 days before it.</p>
             </div>
           </div>
-          <p class="checkout-note platform-note">Windows downloads a one-time speech model on first start (about 100 to 450 MB) and updates itself. Neither app is signed with a paid certificate yet, so your system may ask you to confirm the first time.</p>
+          <p class="checkout-note platform-note">Windows downloads a one-time speech model on first start (about 475 MB) and updates itself. Neither app is signed with a paid certificate yet, so your system may ask you to confirm the first time.</p>
         </div>
         <ul class="includes">
           <li><span class="icon3d"><svg class="ico"><use href="#i-check"/></svg></span>Real-time dictation in every app</li>
@@ -638,10 +644,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
         </ul>
         <div class="plans" role="list" aria-label="Plans after the launch offer">
           <p class="plans-title">After the launch offer ends</p>
-          <div class="plan" role="listitem"><b>Free</b><span class="plan-price">₹0</span><p>3,000 words a week at full quality. When you reach the limit, dictation pauses until Monday.</p></div>
-          <div class="plan" role="listitem"><b>Weekly</b><span class="plan-price">₹39<small>/week</small></span><p>Unlimited dictation, one week at a time. Cancel any time; it works until the end of the week you paid for.</p><button class="btn btn-primary plan-buy" type="button" data-plan="weekly" hidden>Buy weekly</button></div>
-          <div class="plan" role="listitem"><b>Monthly</b><span class="plan-price">₹99<small>/month</small></span><p>Unlimited dictation. Cancel any time; it works until the end of the month you paid for.</p><button class="btn btn-primary plan-buy" type="button" data-plan="monthly" hidden>Buy monthly</button></div>
-          <div class="plan" role="listitem"><b>Yearly</b><span class="plan-price">₹799<small>/year</small></span><p>Unlimited dictation, about a third less than paying monthly.</p><button class="btn btn-primary plan-buy" type="button" data-plan="yearly" hidden>Buy yearly</button></div>
+          <div class="plan" role="listitem"><b>Free</b><span class="plan-price">₹0</span><ul><li>3,000 words a week at full quality</li><li>Real-time dictation in every app, offline</li></ul><p>At the limit, dictation pauses until Monday.</p></div>
+          <div class="plan" role="listitem"><b>Lite</b><span class="plan-price">₹59<small>/month</small></span><p class="plan-other">or <span>₹29 a week</span> · <span>₹499 a year</span></p><ul><li>20,000 words a week</li><li>Everything in Free</li></ul><div class="plan-buys"><button class="btn btn-primary plan-buy" type="button" data-plan="lite-weekly" hidden>Week</button><button class="btn btn-primary plan-buy" type="button" data-plan="lite-monthly" hidden>Month</button><button class="btn btn-primary plan-buy" type="button" data-plan="lite-yearly" hidden>Year</button></div></div>
+          <div class="plan" role="listitem"><b>Plus</b><span class="plan-price">₹99<small>/month</small></span><p class="plan-other">or <span>₹39 a week</span> · <span>₹799 a year</span></p><ul><li>Unlimited words</li><li>“Hey Jarvis” and voice lock (Mac; Windows coming)</li><li>Hold the key to capture your computer’s audio too</li></ul><div class="plan-buys"><button class="btn btn-primary plan-buy" type="button" data-plan="plus-weekly" hidden>Week</button><button class="btn btn-primary plan-buy" type="button" data-plan="plus-monthly" hidden>Month</button><button class="btn btn-primary plan-buy" type="button" data-plan="plus-yearly" hidden>Year</button></div></div>
+          <div class="plan top" role="listitem"><b>Pro</b><span class="plan-price">₹199<small>/month</small></span><p class="plan-other">or <span>₹79 a week</span> · <span>₹1,599 a year</span></p><ul><li>Everything in Plus</li><li>Your own words and names, so it stops mishearing them<span class="soon">Soon</span></li><li>Audio file to text, on your computer<span class="soon">Soon</span></li></ul><div class="plan-buys"><button class="btn btn-primary plan-buy" type="button" data-plan="pro-weekly" hidden>Week</button><button class="btn btn-primary plan-buy" type="button" data-plan="pro-monthly" hidden>Month</button><button class="btn btn-primary plan-buy" type="button" data-plan="pro-yearly" hidden>Year</button></div></div>
           <form class="buy-form" id="buyForm" hidden novalidate>
             <p class="buy-title" id="buyTitle">Buy</p>
             <label>Your email<input type="email" id="buyEmail" autocomplete="email" required></label>
@@ -650,7 +656,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
             <p class="buy-error" id="buyError" role="alert" hidden></p>
             <div class="buy-actions"><button class="btn btn-primary" type="submit" id="buyGo">Continue to payment</button><button class="btn btn-ghost" type="button" id="buyCancel">Cancel</button></div>
           </form>
-          <p class="plans-note" id="plansNote">Paid plans are not on sale yet and nothing is charged now. Payments will be taken by Razorpay. A paid plan is tied to the email you pay with, so use that same email when you sign in to the app. One plan works on up to 3 of your computers.</p>
+          <p class="plans-note" id="plansNote">Paid plans are not on sale yet and nothing is charged now. Until the launch offer ends, everyone gets every feature free. Yearly costs about a third less than paying monthly. Payments will be taken by Razorpay. A paid plan is tied to the email you pay with, so use that same email when you sign in to the app. One plan works on up to 3 of your computers.</p>
         </div>
         <div class="platforms" role="list" aria-label="Download Jarvis Dictate">
           <div class="platform" role="listitem">
@@ -696,11 +702,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
         </details>
         <details class="reveal">
           <summary>Is it free?</summary>
-          <p>Yes, for now. Jarvis is free during our launch offer, with every feature included and no cap on words. The offer is for a limited time. When it ends, a free plan of 3,000 words a week stays free at full quality, and unlimited dictation costs ₹39 a week, ₹99 a month or ₹799 a year. We will announce the end date here and in the app at least 30 days ahead, and nothing is ever charged automatically before then.</p>
+          <p>Yes, for now. Jarvis is free during our launch offer, with every feature included and no cap on words. The offer is for a limited time. When it ends, a free plan of 3,000 words a week stays free at full quality. Lite (20,000 words a week) costs ₹59 a month, Plus (unlimited words, “Hey Jarvis”, voice lock and audio capture) ₹99 a month, and Pro (Plus with your own words and names and audio file to text, both coming soon) ₹199 a month; each is also sold by the week or the year. We will announce the end date here and in the app at least 30 days ahead, and nothing is ever charged automatically before then.</p>
         </details>
         <details class="reveal">
           <summary>Does it run on Windows, Android or iOS?</summary>
-          <p>Windows 10 and 11 (64-bit) is available now. The first time it starts, Jarvis downloads its speech model once (about 100 to 450 MB) and then works offline; it also updates itself. Android and iOS versions are planned, and we will list them here when they are ready.</p>
+          <p>Windows 10 and 11 (64-bit) is available now. The first time it starts, Jarvis downloads its speech model once (about 475 MB) and then works offline; it also updates itself. Android and iOS versions are planned, and we will list them here when they are ready.</p>
         </details>
         <details class="reveal">
           <summary>Which Macs does Jarvis run on?</summary>
@@ -898,7 +904,12 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matc
   var API = "https://licence.jarvisdictate.com";
   if (!CHECKOUT_ON) return;
   var form = document.getElementById("buyForm"), err = document.getElementById("buyError"), plan = "";
-  var names = { weekly: "weekly plan, ₹39 a week", monthly: "monthly plan, ₹99 a month", yearly: "yearly plan, ₹799 a year" };
+  // data-plan is "<tier>-<period>". The licence server must know these plans before this is turned on.
+  var names = {
+    "lite-weekly": "Lite plan, ₹29 a week", "lite-monthly": "Lite plan, ₹59 a month", "lite-yearly": "Lite plan, ₹499 a year",
+    "plus-weekly": "Plus plan, ₹39 a week", "plus-monthly": "Plus plan, ₹99 a month", "plus-yearly": "Plus plan, ₹799 a year",
+    "pro-weekly": "Pro plan, ₹79 a week", "pro-monthly": "Pro plan, ₹199 a month", "pro-yearly": "Pro plan, ₹1,599 a year"
+  };
   document.querySelectorAll(".plan-buy").forEach(function (b) {
     b.hidden = false;
     b.addEventListener("click", function () {
