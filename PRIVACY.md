@@ -2,6 +2,12 @@
 
 Jarvis Dictate recognises your speech on your own computer. Your audio and the text you dictate are never uploaded, stored by us or shared.
 
+## Voice settings on your computer
+
+If you turn on “Hey Jarvis”, Jarvis listens for the phrase on your computer. Voice setup saves a local voiceprint for matching the wake phrase and filtering microphone audio. Each computer has its own profile. You can remove it in Settings → Voice. Jarvis does not upload your voiceprint.
+
+Windows testers can choose to keep dictation recordings locally and export a test report. If you enable recordings, review the report before sharing it. Background wake listening and voice setup are excluded from these reports.
+
 ## What the app sends over the internet
 
 - **A daily check of public settings** with the Jarvis licence server (licence.jarvisdictate.com): the end date of the launch offer, the free weekly word limit and the price text. This request carries no personal data beyond what any web request carries (your network address, which we do not store).

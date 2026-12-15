@@ -385,3 +385,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 The app is built with Tauri (MIT / Apache-2.0), cpal (Apache-2.0), windows-rs
 (MIT / Apache-2.0) and other open-source Rust libraries listed in Cargo.lock in the
 source code: https://github.com/Sai-Preetham007/jarvis-dictate
+
+3D-Speaker CAM++ English VoxCeleb (speaker verification), Apache-2.0
+https://github.com/modelscope/3D-Speaker
+Converted to ONNX by the sherpa-onnx project.
