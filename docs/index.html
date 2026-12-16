@@ -9,11 +9,11 @@
 <meta property="og:title" content="Jarvis Dictate: talk, and it types in any app">
 <meta property="og:description" content="Offline voice dictation for Mac and Windows with a free plan. Talk, and your words appear in any app while you speak. Offline dictation with optional voice lock on Mac and Windows.">
 <meta property="og:url" content="https://jarvisdictate.com/">
-<meta property="og:image" content="https://jarvisdictate.com/img/og.jpg">
+<meta property="og:image" content="https://jarvisdictate.com/img/og.jpg?flare=1">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://jarvisdictate.com/">
-<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?flare=1">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?flare=1">
 <link rel="preload" href="fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/familjen-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>html{-webkit-text-size-adjust:100%} body{margin:0} [hidden]{display:none!important}</style>
@@ -28,6 +28,46 @@
 @font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/instrument-sans-600.woff2) format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-400.woff2) format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/ibm-plex-mono-500.woff2) format("woff2"); }
+/* D11. All ribbons rotate about the same point. The trace strip has
+   125 rows at 25 fps. No repeating timer runs outside listening pauses. */
+.flare {
+  display: block;
+  position: relative;
+  width: 40px;
+  aspect-ratio: 2;
+  flex: none;
+  pointer-events: none;
+}
+.flare::before, .flare i {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+  transform-origin: 2% 96%;
+  transition: transform 110ms ease-out, opacity 100ms ease-out;
+}
+.flare i:first-child { background-image: url(img/flare-0.png); }
+.flare i:nth-child(2) { background-image: url(img/flare-1.png); }
+.flare i:last-child { background-image: url(img/flare-2.png); }
+.flare::before { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .flare[data-mode="voice"] i:first-child { transform: rotate(calc(var(--lift) - var(--spread))); }
+  .flare[data-mode="voice"] i:nth-child(2) { transform: rotate(var(--lift)); }
+  .flare[data-mode="voice"] i:last-child { transform: rotate(calc(var(--lift) + var(--spread))); }
+  .flare[data-mode="trace"] i { opacity: 0; }
+  .flare[data-mode="trace"]::before {
+    opacity: 1;
+    background-image: url(img/flare-trace.png);
+    background-position: center top;
+    background-size: 100% 12500%;
+    animation: flare-trace 5s steps(125, end) infinite;
+  }
+}
+@keyframes flare-trace { to { background-position-y: calc(100% * 125 / 124); } }
+@media (prefers-reduced-motion: reduce) {
+  .flare i, .flare::before { transition: none; }
+}
+
 /* Palette: a lavender night: deep blue-violet ground, lavender glow,
    blue-violet, silver mist and a touch of rose.
    Layout: a wide 1320px canvas. The sides are never bare: a fixed backdrop of slow aurora light
@@ -104,7 +144,7 @@ section { padding-block: clamp(4.5rem, 10vw, 8rem); position: relative; }
 .nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: rgba(14, 13, 36, 0.7); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%); border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
 .nav .wrap { display: flex; align-items: center; gap: 1.5rem; padding-block: 0.8rem; }
 .brand { display: flex; align-items: center; gap: 0.6rem; font: 700 1.2rem/1 var(--display); text-decoration: none; }
-.brand img { width: 30px; height: 30px; filter: drop-shadow(0 4px 10px rgba(182, 143, 246, 0.35)); }
+.brand img { width: 38px; height: 38px; filter: drop-shadow(0 3px 8px rgba(240, 186, 112, .2)); }
 .nav-links { display: flex; gap: 1.6rem; margin-left: auto; font-size: 0.95rem; color: var(--muted); }
 .nav-links a { text-decoration: none; transition: color .2s; white-space: nowrap; }
 @media (max-width: 1180px) { .nav-links { gap: 1rem; font-size: 0.88rem; } .nav .wrap { gap: 1rem; } }
@@ -448,7 +488,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 <body>
 <nav class="nav" aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="img/icon-64.png" alt="" width="30" height="30">Jarvis Dictate</a>
+    <a class="brand" href="#top"><img src="img/icon-64.png?flare=1" alt="" width="30" height="30">Jarvis Dictate</a>
     <div class="nav-links">
       <a href="https://sai-preetham007.github.io/jarvis/">All apps</a>
       <a href="https://sai-preetham007.github.io/jarvis-control/">Jarvis Control</a>
@@ -504,6 +544,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
               <div class="msg-meta">You are typing in any app. Jarvis is doing the typing.</div>
               <p class="msg" id="msg">Quick update: the build is ready and the release notes are in the shared folder. Let's ship on Friday.<span class="caret" aria-hidden="true"></span></p>
               <div class="pill" aria-hidden="true">
+                <span class="flare" data-mode="trace" id="demo-flare"><i></i><i></i><i></i></span>
                 <div class="bars" id="bars"><b></b><b></b><b></b><b></b><b></b></div>
                 <div class="pill-text" id="pillText">Listening…</div>
                 <div class="pill-hint">“Thanks Jarvis” to finish</div>
@@ -612,15 +653,15 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
       </div>
       <div class="screens">
         <figure class="reveal">
-          <img src="img/welcome-1-welcome.jpg" alt="Jarvis welcome screen explaining its three main features" width="760" height="615" loading="lazy" decoding="async">
+          <img src="img/welcome-1-welcome.jpg?flare=1" alt="Jarvis welcome screen explaining its three main features" width="780" height="632" loading="lazy" decoding="async">
           <figcaption><b>Meet Jarvis.</b> What it does, in one screen.</figcaption>
         </figure>
         <figure class="reveal" style="--d: .1s">
-          <img src="img/welcome-3-voice.jpg" alt="Voice setup screen with a microphone and five progress dots" width="760" height="615" loading="lazy" decoding="async">
+          <img src="img/welcome-3-voice.jpg?flare=1" alt="Voice setup screen with a microphone and five progress dots" width="780" height="632" loading="lazy" decoding="async">
           <figcaption><b>Teach it your voice.</b> Say “Hey Jarvis” five times.</figcaption>
         </figure>
         <figure class="reveal" style="--d: .2s">
-          <img src="img/welcome-4-tryIt.jpg" alt="Try it screen with instructions and a text box to dictate into" width="760" height="615" loading="lazy" decoding="async">
+          <img src="img/welcome-4-tryIt.jpg?flare=1" alt="Try it screen with instructions and a text box to dictate into" width="780" height="632" loading="lazy" decoding="async">
           <figcaption><b>Try it right there.</b> Dictate into a test box before you leave the guide.</figcaption>
         </figure>
       </div>
@@ -692,9 +733,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
         <div class="platforms" id="download" role="list" aria-label="Download Jarvis Dictate">
           <div class="platform" role="listitem">
             <div class="plat-head"><svg class="plat-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><b>macOS</b></div>
-            <p class="plat-meta">Version 1.7.3 · 41.4 MB<br>Apple silicon · macOS 26 or later</p>
-            <a class="btn btn-primary" href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/v1.7.3/JarvisDictate.dmg"><svg class="ico"><use href="#i-down"/></svg>Download</a>
-            <a class="plat-notes" href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/tag/v1.7.3">Release notes</a>
+            <p class="plat-meta">Version 1.7.4 · 42.2 MB<br>Apple silicon · macOS 26 or later</p>
+            <a class="btn btn-primary" href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/v1.7.4/JarvisDictate.dmg"><svg class="ico"><use href="#i-down"/></svg>Download</a>
+            <a class="plat-notes" href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/tag/v1.7.4">Release notes</a>
           </div>
           <div class="platform" role="listitem">
             <div class="plat-head"><svg class="plat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l7-1v7H3zM11 4.4l10-1.4v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg><b>Windows</b></div>
@@ -724,7 +765,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
       <div class="head reveal">
         <span class="eyebrow">Questions</span>
         <h2>Before you download</h2>
-        <p class="lede">Anything else? The <a href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/tag/v1.7.3">release notes</a> cover what's new in each version.</p>
+        <p class="lede">Anything else? The <a href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/tag/v1.7.4">release notes</a> cover what's new in each version.</p>
       </div>
       <div class="faq">
         <details class="reveal">
@@ -778,7 +819,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 
 <footer>
   <div class="wrap">
-    <a class="brand" href="#top"><img src="img/icon-64.png" alt="" width="30" height="30">Jarvis Dictate</a>
+    <a class="brand" href="#top"><img src="img/icon-64.png?flare=1" alt="" width="30" height="30">Jarvis Dictate</a>
     <span>© 2026 Jarvis. Speech recognition on your device: Apple on the Mac, NVIDIA Parakeet on Windows.</span>
     <span class="foot-links"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a> <a href="contact.html">Contact</a></span>
   </div>
@@ -895,7 +936,15 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matc
   function render(fin, vol) {
     msg.innerHTML = esc(fin) + (vol ? '<span class="vol">' + esc(vol) + "</span>" : "") + caret;
   }
+  // The page only simulates speech. There is no microphone access.
+  const flare = document.getElementById("demo-flare");
   function wiggle() {
+    if (talking) {
+      const t = performance.now() / 1000;
+      flare.style.setProperty("--lift", (-1.5 + 5 * Math.sin(6 * t)) + "deg");
+      flare.style.setProperty("--spread", (4 + 3 * Math.sin(13 * t)) + "deg");
+      flare.dataset.mode = "voice";
+    }
     bars.forEach((b, i) => {
       const w = [0.55, 0.85, 1, 0.75, 0.5][i];
       b.style.height = talking ? Math.max(5, Math.round((0.35 + Math.random() * 0.65) * w * 22)) + "px" : "5px";
@@ -920,7 +969,9 @@ const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matc
       pill.textContent = "“Thanks Jarvis”";
       await wait(900);
       talking = false; pill.textContent = "Done. Your message is ready to send.";
+      flare.dataset.mode = "still";
       await wait(2600);
+      flare.dataset.mode = "trace";
       pill.textContent = "Listening…";
     }
   }
