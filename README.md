@@ -9,12 +9,18 @@ Offline voice typing for Mac and Windows. Talk, and your words appear in any app
 | | |
 |---|---|
 | **macOS** (Apple silicon, macOS 26 or later) | [Download the latest DMG](https://github.com/Sai-Preetham007/jarvis-dictate/releases/latest/download/JarvisDictate.dmg) |
-| **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.0/JarvisDictate-setup.exe) |
+| **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.1/JarvisDictate-setup.exe) |
 | Android, iOS | Coming soon |
 
 Website: <https://jarvisdictate.com>
 
 Both apps update themselves: a window asks before anything is installed.
+
+## Using the floating bar
+
+Click a source to switch to it. Turn on **Multi** to combine sources for this dictation. Turn Multi off to keep the last source you selected. Set up a voice profile to separate speakers.
+
+The reset arrow clears the personal word count on this computer. **Undo** is available for five seconds. The weekly allowance is separate. During the launch offer the bar stays dim and shows unlimited access. On limited plans it turns amber at 90% and red at 98%.
 
 ## Hands-free dictation
 
