@@ -9,7 +9,7 @@ Offline voice typing for Mac and Windows. Talk, and your words appear in any app
 | | |
 |---|---|
 | **macOS** (Apple silicon, macOS 26 or later) | [Download the latest DMG](https://github.com/Sai-Preetham007/jarvis-dictate/releases/latest/download/JarvisDictate.dmg) |
-| **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.3/JarvisDictate-setup.exe) |
+| **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.4/JarvisDictate-setup.exe) |
 | Android, iOS | Coming soon |
 
 Website: <https://jarvisdictate.com>
