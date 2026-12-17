@@ -168,7 +168,10 @@ section { padding-block: clamp(4.5rem, 10vw, 8rem); position: relative; }
 /* Hero */
 .hero { position: relative; overflow: hidden; padding-block: clamp(3rem, 7vw, 6rem) clamp(5rem, 10vw, 8.5rem); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(2.5rem, 5vw, 5rem); align-items: center; position: relative; z-index: 1; }
-@media (max-width: 960px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) {
+  /* Leave room above the demo for the floating voice badge at its highest point. */
+  .hero-grid { grid-template-columns: minmax(0, 1fr); row-gap: 5.25rem; }
+}
 .hero h1 { font-size: var(--step-4); letter-spacing: -0.04em; line-height: 0.98; }
 .hero-copy { display: grid; gap: 1.5rem; justify-items: start; }
 .hero-copy > * { animation: rise .9s var(--ease) both; }

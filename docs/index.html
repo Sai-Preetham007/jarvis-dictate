@@ -168,7 +168,10 @@ section { padding-block: clamp(4.5rem, 10vw, 8rem); position: relative; }
 /* Hero */
 .hero { position: relative; overflow: hidden; padding-block: clamp(3rem, 7vw, 6rem) clamp(5rem, 10vw, 8.5rem); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(2.5rem, 5vw, 5rem); align-items: center; position: relative; z-index: 1; }
-@media (max-width: 960px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) {
+  /* Leave room above the demo for the floating voice badge at its highest point. */
+  .hero-grid { grid-template-columns: minmax(0, 1fr); row-gap: 5.25rem; }
+}
 .hero h1 { font-size: var(--step-4); letter-spacing: -0.04em; line-height: 0.98; }
 .hero-copy { display: grid; gap: 1.5rem; justify-items: start; }
 .hero-copy > * { animation: rise .9s var(--ease) both; }
@@ -791,9 +794,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
           </div>
           <div class="platform" role="listitem">
             <div class="plat-head"><svg class="plat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5l7-1v7H3zM11 4.4l10-1.4v8.5H11zM3 12.5h7v7l-7-1zM11 12.5h10V21l-10-1.4z"/></svg><b>Windows</b></div>
-            <p class="plat-meta">Version 1.4.1 · 38.5 MB<br>Windows 10 and 11 · 64-bit</p>
-            <a class="btn btn-primary" href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.1/JarvisDictate-setup.exe"><svg class="ico"><use href="#i-down"/></svg>Download</a>
-            <a class="plat-notes" href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/tag/win-v1.4.1">Release notes</a>
+            <p class="plat-meta">Version 1.4.2 · 38.7 MB<br>Windows 10 and 11 · 64-bit</p>
+            <a class="btn btn-primary" href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.2/JarvisDictate-setup.exe"><svg class="ico"><use href="#i-down"/></svg>Download</a>
+            <a class="plat-notes" href="https://github.com/Sai-Preetham007/jarvis-dictate/releases/tag/win-v1.4.2">Release notes</a>
           </div>
           <div class="platform soon" role="listitem" aria-disabled="true">
             <div class="plat-head"><svg class="plat-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9h10v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM7 9a5 5 0 0 1 10 0M9 5L8 3M15 5l1-2"/><circle cx="10" cy="7" r=".6"/><circle cx="14" cy="7" r=".6"/></svg><b>Android</b></div>
