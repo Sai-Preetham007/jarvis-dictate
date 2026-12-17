@@ -28,8 +28,8 @@
 @font-face { font-family: "Instrument Sans"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/instrument-sans-600.woff2) format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-400.woff2) format("woff2"); }
 @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/ibm-plex-mono-500.woff2) format("woff2"); }
-/* D11. All ribbons rotate about the same point. The trace strip has
-   125 rows at 25 fps. No repeating timer runs outside listening pauses. */
+/* The trace strip has
+   125 rows at 25 fps. The mark stays fixed while the highlight moves. */
 .flare {
   display: block;
   position: relative;
@@ -43,17 +43,13 @@
   position: absolute;
   inset: 0;
   background: center / 100% 100% no-repeat;
-  transform-origin: 2% 96%;
-  transition: transform 110ms ease-out, opacity 100ms ease-out;
+  transition: opacity 100ms ease-out;
 }
 .flare i:first-child { background-image: url(img/flare-0.png); }
 .flare i:nth-child(2) { background-image: url(img/flare-1.png); }
 .flare i:last-child { background-image: url(img/flare-2.png); }
 .flare::before { opacity: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .flare[data-mode="voice"] i:first-child { transform: rotate(calc(var(--lift) - var(--spread))); }
-  .flare[data-mode="voice"] i:nth-child(2) { transform: rotate(var(--lift)); }
-  .flare[data-mode="voice"] i:last-child { transform: rotate(calc(var(--lift) + var(--spread))); }
   .flare[data-mode="trace"] i { opacity: 0; }
   .flare[data-mode="trace"]::before {
     opacity: 1;
@@ -151,19 +147,18 @@ section { padding-block: clamp(4.5rem, 10vw, 8rem); position: relative; }
 .nav-links a:hover { color: var(--ink); }
 .nav .btn { padding: 0.6rem 1.05rem; font-size: 0.9rem; }
 @media (max-width: 900px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
-/* Phone menu: below 900px a button opens the nav links and the download button (script: NAV_JS in build-site.py) */
+/* Phone menu: below 900px a button opens the nav links (script: NAV_JS in build-site.py) */
 .nav-toggle { display: none; place-items: center; width: 40px; height: 40px; flex: none; margin-left: -0.9rem; padding: 0; border: 1px solid var(--edge); border-radius: 12px; background: transparent; color: var(--ink); cursor: pointer; }
 .nav-toggle .ico { width: 22px; height: 22px; }
 .nav-toggle .ico-close, .nav-toggle[aria-expanded="true"] .ico-open { display: none; }
 .nav-toggle[aria-expanded="true"] .ico-close { display: inline; }
 .nav-panel { position: absolute; top: 100%; left: 0; right: 0; max-height: calc(100svh - 70px); overflow-y: auto; background: var(--night); border-bottom: 1px solid var(--edge); box-shadow: 0 24px 40px rgba(0, 0, 0, 0.4); }
 .nav-panel .wrap { display: block; padding-block: 0.4rem 1.1rem; }
-.nav-panel a:not(.btn) { display: flex; align-items: center; min-height: 48px; text-decoration: none; border-bottom: 1px solid var(--edge); }
-.nav-panel .btn { display: flex; justify-content: center; width: 100%; margin-top: 1rem; }
+.nav-panel a { display: flex; align-items: center; min-height: 48px; text-decoration: none; border-bottom: 1px solid var(--edge); }
 @media (max-width: 900px) { .nav-toggle { display: inline-grid; } }
 @media (min-width: 901px) { .nav-panel { display: none; } }
 .brand { white-space: nowrap; }
-@media (max-width: 460px) { .nav .wrap { gap: 0.9rem; } .brand { font-size: 1.05rem; } .nav .btn { padding: 0.5rem 0.75rem; font-size: 0.8rem; white-space: nowrap; } }
+@media (max-width: 460px) { .nav .wrap { gap: .65rem; } .nav-toggle { margin-left: 0; } .brand { font-size: 1rem; gap: .35rem; } .nav .btn { padding: .5rem .65rem; font-size: 0.8rem; white-space: nowrap; } }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; padding-block: clamp(3rem, 7vw, 6rem) clamp(5rem, 10vw, 8.5rem); }
@@ -559,14 +554,14 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
   </div>
 </footer>
 <script>
-// Mobile menu (.nav-toggle in the stylesheet): copies the nav links and the download button into a
+// Mobile menu (.nav-toggle in the stylesheet): copies the nav links into a
 // panel under the bar. It closes on a link tap, on Escape and on a second tap of the button.
 (function () {
   var nav = document.querySelector(".nav"), btn = nav && nav.querySelector(".nav-toggle");
   if (!btn) return;
   var panel = document.createElement("div"), inner = document.createElement("div");
   panel.className = "nav-panel"; panel.id = "nav-panel"; panel.hidden = true; inner.className = "wrap";
-  nav.querySelectorAll(".nav-links a, .wrap > .btn").forEach(function (a) { inner.appendChild(a.cloneNode(true)); });
+  nav.querySelectorAll(".nav-links a").forEach(function (a) { inner.appendChild(a.cloneNode(true)); });
   panel.appendChild(inner); nav.appendChild(panel);
   function set(open) { btn.setAttribute("aria-expanded", String(open)); panel.hidden = !open; }
   btn.hidden = false;
