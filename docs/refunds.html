@@ -428,6 +428,16 @@ kbd { font: 600 0.85rem/1 var(--body); color: var(--ink); background: linear-gra
 .share-copy span { font-size: 0.85rem; color: var(--muted); }
 .share-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
 .share-actions .btn { padding: 0.55rem 0.95rem; font-size: 0.85rem; }
+.fb-card { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(1.8rem, 4vw, 3.5rem); align-items: start; padding: clamp(1.6rem, 3.5vw, 2.6rem); border-radius: 26px; background: var(--glass); box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.24), var(--shine), 0 30px 70px -36px rgba(0, 0, 0, 0.85); }
+@media (max-width: 860px) { .fb-card { grid-template-columns: minmax(0, 1fr); } }
+.fb-form { display: grid; gap: 0.85rem; }
+.fb-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 520px) { .fb-row { grid-template-columns: minmax(0, 1fr); } }
+.fb-form label { display: grid; gap: 0.35rem; font-size: 0.86rem; color: var(--muted); min-width: 0; }
+.fb-form input, .fb-form select, .fb-form textarea { width: 100%; min-width: 0; font: 500 0.96rem/1.35 var(--body); color: var(--ink); padding: 0.72rem 0.88rem; border-radius: 12px; border: 1px solid rgba(226, 189, 126, 0.32); background: rgba(12, 10, 12, 0.72); }
+.fb-form textarea { resize: vertical; min-height: 5.5rem; }
+.fb-status { margin: 0; font-size: 0.9rem; color: var(--lilac); min-height: 1.3em; }
+.fb-status.err { color: #ffb4a8; }
 .seo-wrap { max-width: 58rem; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem) max(var(--gutter), env(safe-area-inset-left, 0px)) 4.5rem; display: grid; gap: 1.5rem; }
 .seo-wrap h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.03em; }
 .seo-wrap h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); margin-top: 0.8rem; }
@@ -570,26 +580,26 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 <header class="legal"><a class="brand" href="index.html"><img src="img/icon-64.png?flare=1" alt="" width="30" height="30">Jarvis Dictate</a></header>
 <main class="legal">
 <h1>Refunds and cancellation</h1>
-<p>The launch offer requires no payment. A free weekly allowance remains after the offer ends.</p>
+<p>Jarvis Dictate is designed so you can test everything before paying: a free unlimited launch offer today, and a permanent free weekly allowance (1,000 words a week) afterwards.</p>
 <h2>Cancel any time</h2>
-<p>To cancel, sign in and open Settings → Account → Cancel renewal. Confirm using the code sent to your email. If you cannot sign in or do not see confirmation, contact support. It does not renew again, and it keeps working until the end of the period you paid for.</p>
-<h2>Money back within 7 days</h2>
-<p>If a paid plan is not right for you, write to us within 7 days of your <strong>first</strong> payment for that plan (weekly, monthly or yearly) and we refund it in full. This includes the first payment for a new plan after switching. No reason needed.</p>
-<h2>After 7 days, and renewals</h2>
-<p>We do not refund part of a period, or a renewal payment. Cancel before the renewal date to avoid the next charge.</p>
-<h2>We always refund</h2>
-<ul><li>a charge made twice for the same plan;</li><li>a payment that did not switch your plan on, when we cannot fix it.</li></ul>
+<p>To cancel an active subscription, sign in and open Settings → Account → Cancel renewal, then confirm with the 6-digit code sent to your email. Your plan will not renew again and keeps working until the end of the period you paid for.</p>
+<h2>Genuine-case refund policy</h2>
+<p>Because every student can verify compatibility and dictation quality for free before upgrading, <strong>payments are normally final — including renewals not cancelled before the billing date and partial unused periods</strong>.</p>
+<p>We review and issue full refunds only for genuine, verified cases:</p>
+<ul><li><strong>Duplicate or accidental double charge</strong> for the same plan and account.</li><li><strong>Payment succeeded but did not activate your plan</strong> when support cannot resolve the activation.</li><li><strong>Verified, reproducible product failure</strong> on a supported device (Apple silicon Mac running macOS 26+, or 64-bit Windows 10/11) reported within 7 days of your <strong>first</strong> payment for that plan that we cannot fix after troubleshooting.</li></ul>
+<h2>Not eligible for a refund</h2>
+<ul><li>Renewal charges when cancellation was not completed before the renewal date.</li><li>Unsupported hardware or operating systems (for example Intel Macs, macOS older than 26, or 32-bit Windows).</li><li>Change of mind or unused time after an active period has started.</li></ul>
 <h2>What happens after a refund</h2>
-<p>A full refund of the current subscription’s latest payment ends that subscription. Updated apps apply the change on the next successful licence check. Older offline licences may work for up to 21 days. Any active free offer or student grant still applies. Nothing on your computer is deleted.</p>
-<h2>How to ask</h2>
-<p>Write to <strong>support@jarvisdictate.com</strong> from the email you paid with, with the date and amount. Refunds go back the way you paid, usually within 5 to 7 working days, depending on your bank.</p>
+<p>A full refund of the current subscription’s latest payment ends that subscription immediately on refresh. Any active free offer or student grant still applies. Nothing on your computer is deleted.</p>
+<h2>How to request support or a genuine refund</h2>
+<p>Write to <strong>support@jarvisdictate.com</strong> or submit a request via the <a href="index.html#feedback">feedback form</a> from the email you paid with, including the payment date, amount, and your macOS/Windows version so we can troubleshoot first or process a verified refund within 5 to 7 working days.</p>
 <p>Nothing here limits rights you have under the law.</p>
 </main>
 <footer>
   <div class="wrap">
     <a class="brand" href="index.html"><img src="img/icon-64.png?flare=1" alt="" width="30" height="30">Jarvis Dictate</a>
     <span>© 2026 Jarvis. Speech recognition on your device: Apple on the Mac, NVIDIA Parakeet on Windows.</span>
-    <span class="foot-links"><a href="students/">For Students</a> <a href="vs-wispr-flow/">vs Wispr Flow</a> <a href="offline-voice-typing/">Offline Voice Typing</a> <a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a> <a href="contact.html">Contact</a></span>
+    <span class="foot-links"><a href="students/">For Students</a> <a href="vs-wispr-flow/">vs Wispr Flow</a> <a href="offline-voice-typing/">Offline Voice Typing</a> <a href="#feedback">Feedback</a> <a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a> <a href="contact.html">Contact</a></span>
   </div>
 </footer>
 <script>
