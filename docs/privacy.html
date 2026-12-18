@@ -178,6 +178,12 @@ section { padding-block: clamp(4.5rem, 10vw, 8rem); position: relative; }
 @keyframes ping { 70%, 100% { box-shadow: 0 0 0 9px rgba(226, 189, 126, 0); } }
 .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; }
 .req { font: 400 0.82rem/1.5 var(--mono); color: var(--muted); }
+.mobile-save { display: none; width: 100%; padding: 0.95rem 1.05rem; border-radius: 16px; background: rgba(226, 189, 126, 0.08); box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.30); }
+.mobile-save b { font: 600 0.95rem/1.3 var(--display); color: #fff; }
+.mobile-save span { font-size: 0.84rem; color: var(--muted); }
+.mobile-save-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.15rem; }
+.mobile-save-actions .btn { padding: 0.52rem 0.88rem; font-size: 0.82rem; }
+@media (max-width: 768px) { .mobile-save { display: grid; gap: 0.45rem; margin-top: 0.35rem; } }
 
 /* The glowing grid floor the hero stands on (only transform is animated) */
 .floor { position: absolute; left: -30%; right: -30%; bottom: 0; height: 58%; perspective: 520px; pointer-events: none; z-index: 0;
