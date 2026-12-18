@@ -6,7 +6,7 @@ Jarvis Dictate recognises your speech on your own computer. Your audio and the t
 
 If you turn on “Hey Jarvis”, Jarvis listens for the phrase on your computer. Voice setup saves a local voiceprint for matching the wake phrase and filtering microphone audio. Each computer has its own profile. You can remove it in Settings → Voice. Jarvis does not upload your voiceprint.
 
-For personal spellings, you can review the last 500 characters of your most recent dictation within five minutes. This short preview stays in memory on your device. Jarvis saves the word pairs you confirm in local settings. Select **Forget** to remove a pair. Jarvis does not monitor edits you make in other apps to learn spellings.
+For personal spellings, you can review the last 500 characters of your most recent dictation within five minutes, or leave **Learn repeated edits automatically** on (Mac only) so Jarvis checks only the active non-password text box you just dictated into for 15 seconds after dictation stops and saves a spelling locally once you fix the same word twice. Everything stays on your device. Select **Forget** to remove any pair or turn the switch off in Settings → Corrections.
 
 Windows testers can choose to keep dictation recordings locally and export a test report. If you enable recordings, review the report before sharing it. Background wake listening and voice setup are excluded from these reports.
 
