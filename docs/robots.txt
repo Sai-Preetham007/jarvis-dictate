@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://jarvisdictate.com/sitemap.xml

@@ -1,18 +1,33 @@
-# Jarvis Dictate
+# Jarvis Dictate — Offline AI Voice Typing for Mac & Windows
 
-Offline voice typing for Mac and Windows. Talk, and your words appear in any app while you speak. Your voice stays on your computer.
+**Talk, and your words appear in any app in real time — 100% offline on your own laptop.**
 
-**Free during our launch offer.** Unlimited dictation and every available feature are included without an account or payment. We will announce the last free day on the [website](https://jarvisdictate.com/#plans) and in the app at least 30 days in advance.
+Built for students, developers, and writers who want 3× faster dictation inside Google Docs, Word, Overleaf, Notion, ChatGPT, Claude, Cursor, VS Code, and WhatsApp Web without paying ₹1,260/month ($15) to cloud dictation apps.
+
+- **Website:** <https://jarvisdictate.com>
+- **For Students:** <https://jarvisdictate.com/students/>
+- **vs Wispr Flow:** <https://jarvisdictate.com/vs-wispr-flow/>
+- **Offline Speech-to-Text:** <https://jarvisdictate.com/offline-voice-typing/>
+
+**Free during our launch offer.** Unlimited dictation and every available feature (including `"Hey Jarvis"`, Hostel Voice Lock, and Mac/System audio capture) are included without an account or credit card. We will announce the last free day on the [website](https://jarvisdictate.com/#plans) and in the app at least 30 days in advance.
+
+## Why Jarvis Dictate?
+
+| | Jarvis Dictate | Cloud AI Dictation (e.g. Wispr Flow) |
+|---|---|---|
+| **Where speech runs** | **100% on-device** (Apple Speech on Mac · NVIDIA Parakeet on Windows) | Cloud GPU servers (uploads audio) |
+| **Works offline / dead hostel Wi-Fi** | **Yes** (works in airplane mode after 1-time model setup) | No |
+| **Hostel Voice Lock** | **Yes** (local speaker voiceprint ignores roommates & TV) | No |
+| **System / Lecture audio capture** | **Yes** (transcribe YouTube, NPTEL, Zoom locally) | Separate bot / paid tier |
+| **Pricing after launch** | Free `1,000 words/wk` · Lite `₹59/mo` (`5,000/wk`) · Plus `₹99/mo` (`₹39/wk` Exam Pass) | `~$15/mo` (`₹1,260+/mo`) |
 
 ## Download
 
-| | |
+| Platform | Download |
 |---|---|
 | **macOS** (Apple silicon, macOS 26 or later) | [Download the latest DMG](https://github.com/Sai-Preetham007/jarvis-dictate/releases/latest/download/JarvisDictate.dmg) |
 | **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.4/JarvisDictate-setup.exe) |
 | Android, iOS | Coming soon |
-
-Website: <https://jarvisdictate.com>
 
 Both apps update themselves: a window asks before anything is installed.
 

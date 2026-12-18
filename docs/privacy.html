@@ -422,6 +422,27 @@ kbd { font: 600 0.85rem/1 var(--body); color: var(--ink); background: linear-gra
 .cmp-col b { font: 700 1.1rem/1.25 var(--display); color: #fff; }
 .cmp-col p { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
 @media (max-width: 860px) { .compare-strip { grid-template-columns: minmax(0, 1fr); } }
+.share-bar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.2rem; padding: 1rem 1.25rem; border-radius: 18px; background: rgba(226, 189, 126, 0.07); box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.28); }
+.share-copy { display: grid; gap: 0.15rem; min-width: 0; }
+.share-copy b { font: 600 0.98rem/1.3 var(--display); color: #fff; }
+.share-copy span { font-size: 0.85rem; color: var(--muted); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+.share-actions .btn { padding: 0.55rem 0.95rem; font-size: 0.85rem; }
+.seo-wrap { max-width: 58rem; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem) max(var(--gutter), env(safe-area-inset-left, 0px)) 4.5rem; display: grid; gap: 1.5rem; }
+.seo-wrap h1 { font-size: clamp(2rem, 5vw, 3.2rem); letter-spacing: -0.03em; }
+.seo-wrap h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); margin-top: 0.8rem; }
+.seo-wrap p, .seo-wrap li { color: var(--muted); }
+.seo-wrap ul { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.45rem; }
+.seo-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 720px) { .seo-cards { grid-template-columns: minmax(0, 1fr); } }
+.seo-card { padding: 1.2rem 1.3rem; border-radius: 20px; background: var(--glass); box-shadow: inset 0 0 0 1px var(--edge); display: grid; gap: 0.45rem; align-content: start; }
+.seo-card b { font: 700 1.05rem/1.3 var(--display); color: #fff; }
+.seo-table-wrap { overflow-x: auto; border-radius: 18px; background: rgba(19, 17, 20, 0.72); box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.25); }
+.seo-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.seo-table th, .seo-table td { padding: 0.85rem 1rem; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+.seo-table th { font: 600 0.78rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--lilac); }
+.seo-table tr:last-child td { border-bottom: 0; }
+.seo-ctas { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; }
 .soon-tag { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; font: 600 0.64rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); white-space: nowrap;
   box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.45); background: linear-gradient(100deg, transparent 30%, rgba(226, 189, 126, 0.35) 50%, transparent 70%) 200% 0 / 250% 100%; animation: tier-shine 3.2s linear infinite; }
 @keyframes tier-shine { to { background-position: -100% 0; } }
@@ -570,7 +591,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
   <div class="wrap">
     <a class="brand" href="index.html"><img src="img/icon-64.png?flare=1" alt="" width="30" height="30">Jarvis Dictate</a>
     <span>© 2026 Jarvis. Speech recognition on your device: Apple on the Mac, NVIDIA Parakeet on Windows.</span>
-    <span class="foot-links"><a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a> <a href="contact.html">Contact</a></span>
+    <span class="foot-links"><a href="students/">For Students</a> <a href="vs-wispr-flow/">vs Wispr Flow</a> <a href="offline-voice-typing/">Offline Voice Typing</a> <a href="terms.html">Terms</a> <a href="privacy.html">Privacy</a> <a href="refunds.html">Refunds</a> <a href="contact.html">Contact</a></span>
   </div>
 </footer>
 <script>
