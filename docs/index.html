@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Offline voice dictation for Mac and Windows with a free plan. Talk, and your words appear in any app while you speak. Offline dictation with optional voice lock on Mac and Windows.">
+<meta name="description" content="Offline voice dictation for students on Mac and Windows. Dictate assignments, ChatGPT prompts, and notes 3x faster on your device, with Voice Lock for noisy hostel rooms.">
 <meta name="theme-color" content="#131114">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Jarvis Dictate: talk, and it types in any app">
-<meta property="og:description" content="Offline voice dictation for Mac and Windows with a free plan. Talk, and your words appear in any app while you speak. Offline dictation with optional voice lock on Mac and Windows.">
+<meta property="og:title" content="Jarvis Dictate: offline voice typing for students">
+<meta property="og:description" content="Offline voice dictation for students on Mac and Windows. Dictate assignments, ChatGPT prompts, and notes 3x faster on your device, with Voice Lock for noisy hostel rooms.">
 <meta property="og:url" content="https://jarvisdictate.com/">
 <meta property="og:image" content="https://jarvisdictate.com/img/og.jpg?flare=1">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,7 +17,7 @@
 <link rel="preload" href="fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/familjen-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>html{-webkit-text-size-adjust:100%} body{margin:0} [hidden]{display:none!important}</style>
-<title>Jarvis Dictate: talk, and it types in any app</title>
+<title>Jarvis Dictate: offline voice typing for students</title>
 <!-- Fonts are stored with the site (scripts/build-site.py fills this in): no third-party font server. -->
 <script>document.documentElement.classList.add("js");</script>
 <style>
@@ -411,6 +411,17 @@ kbd { font: 600 0.85rem/1 var(--body); color: var(--ink); background: linear-gra
 @keyframes tier-bob { 50% { transform: translateY(-2px) scale(1.25); } }
 .tier-incl { margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed rgba(226, 189, 126, 0.3); color: var(--muted); font-size: 0.82rem; }
 .tier-incl::before { content: "✓ "; color: #7ee0a8; }
+.popular-tag { display: inline-block; padding: 0.14rem 0.55rem; border-radius: 999px; font: 600 0.66rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--night); background: linear-gradient(90deg, var(--lilac), var(--iris)); box-shadow: 0 4px 14px -4px rgba(226, 189, 126, 0.7); white-space: nowrap; }
+.tier-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.tier-sub { font: 500 0.7rem/1.2 var(--mono); color: var(--lilac); opacity: 0.9; }
+.compare-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin-top: 0.2rem; }
+.cmp-col { min-width: 0; padding: 1.05rem 1.2rem; border-radius: 18px; background: rgba(19, 17, 20, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); display: grid; gap: 0.35rem; align-content: start; }
+.cmp-col.ours { background: radial-gradient(120% 120% at 0% 0%, rgba(226, 189, 126, 0.12), transparent 65%), rgba(19, 17, 20, 0.78); box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.45); }
+.cmp-col small { font: 600 0.72rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cmp-col.ours small { color: var(--lilac); }
+.cmp-col b { font: 700 1.1rem/1.25 var(--display); color: #fff; }
+.cmp-col p { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
+@media (max-width: 860px) { .compare-strip { grid-template-columns: minmax(0, 1fr); } }
 .soon-tag { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; font: 600 0.64rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); white-space: nowrap;
   box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.45); background: linear-gradient(100deg, transparent 30%, rgba(226, 189, 126, 0.35) 50%, transparent 70%) 200% 0 / 250% 100%; animation: tier-shine 3.2s linear infinite; }
 @keyframes tier-shine { to { background-position: -100% 0; } }
@@ -571,9 +582,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
     <div class="floor" aria-hidden="true"><div class="floor-grid"></div></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="badge"><i></i>Voice dictation for Mac and Windows</span>
+        <span class="badge"><i></i>Offline voice typing for students · Mac &amp; Windows</span>
         <h1>Talk. <span class="grad">It types.</span><span class="caret" aria-hidden="true"></span></h1>
-        <p class="lede">Jarvis turns your voice into text in any app on your computer, word by word while you speak. It runs on your device. With voice lock on, Jarvis checks who said the wake phrase.</p>
+        <p class="lede">Finish assignments, ChatGPT prompts, lab reports, and lecture notes 3× faster. Jarvis runs 100% offline on your laptop, with Voice Lock built for noisy hostel rooms.</p>
         <div class="hero-ctas">
           <a class="btn btn-primary btn-lg" href="#download"><svg class="ico"><use href="#i-down"/></svg>Get Jarvis Dictate</a>
           <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
@@ -583,11 +594,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
 
       <div class="stage">
         <div class="scene" id="scene">
-          <figure class="demo" aria-label="Example: Jarvis typing a dictated message">
-            <div class="demo-bar"><i></i><i></i><i></i><span>Message to #launch</span></div>
+          <figure class="demo" aria-label="Example: Jarvis typing a dictated ChatGPT prompt">
+            <div class="demo-bar"><i></i><i></i><i></i><span>Prompt to ChatGPT</span></div>
             <div class="demo-body">
               <div class="msg-meta">You are typing in any app. Jarvis is doing the typing.</div>
-              <p class="msg" id="msg">Quick update: the build is ready and the release notes are in the shared folder. Let's ship on Friday.<span class="caret" aria-hidden="true"></span></p>
+              <p class="msg" id="msg">Explain virtual memory page replacement algorithms with a comparison table for my exam notes. Include two short numerical examples.<span class="caret" aria-hidden="true"></span></p>
               <canvas class="wave" id="wave" aria-hidden="true"></canvas>
               <div class="pill" aria-hidden="true">
                 <span class="flare" data-mode="trace" id="demo-flare"><i></i><i></i><i></i></span>
@@ -644,7 +655,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
           <p class="lede">Open Settings → Voice on Mac or Windows and say “Hey Jarvis” five times. When voice lock is on, Jarvis checks the wake phrase against a voiceprint stored on that computer.</p>
         </div>
         <div class="voice-points">
-          <div class="reveal"><span class="icon3d sm"><svg class="ico"><use href="#i-tv"/></svg></span><div><h3>Fewer accidental starts</h3><p>Voice lock helps Jarvis ignore people nearby and voices from a meeting or TV.</p></div></div>
+          <div class="reveal"><span class="icon3d sm"><svg class="ico"><use href="#i-tv"/></svg></span><div><h3>Built for hostels &amp; shared rooms</h3><p>Voice lock helps Jarvis ignore roommates, nearby chatter, and voices from YouTube or Zoom.</p></div></div>
           <div class="reveal" style="--d: .08s"><span class="icon3d sm"><svg class="ico"><use href="#i-zap"/></svg></span><div><h3>Checked on your computer</h3><p>Jarvis compares voices locally. Test the match and adjust the strictness in Settings.</p></div></div>
           <div class="reveal" style="--d: .16s"><span class="icon3d sm"><svg class="ico"><use href="#i-users"/></svg></span><div><h3>One profile per user</h3><p>Each Mac or Windows user can set up a separate voice profile. Record it again or remove it whenever you like.</p></div></div>
         </div>
@@ -678,14 +689,14 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
         <p class="lede">Jarvis types the way your keyboard does, so there's nothing to install in each app and no copying and pasting.</p>
       </div>
     </div>
-    <div class="marquee reveal" id="marquee" role="region" aria-label="Apps Jarvis works in: Mail, Slack, Notes, Messages, Google Docs, Notion, VS Code, Xcode, Terminal, Safari and Chrome, AI chat apps, Word and Pages">
+    <div class="marquee reveal" id="marquee" role="region" aria-label="Apps Jarvis works in: ChatGPT, Claude, Google Docs, Notion, WhatsApp Web, Discord, VS Code, Word, Overleaf, Chrome and Safari, Gmail, Terminal">
       <div class="mq-row" role="list">
-        <span class="app" role="listitem"><i>M</i>Mail</span><span class="app" role="listitem"><i>S</i>Slack</span><span class="app" role="listitem"><i>N</i>Notes</span><span class="app" role="listitem"><i>M</i>Messages</span><span class="app" role="listitem"><i>G</i>Google Docs</span><span class="app" role="listitem"><i>N</i>Notion</span>
-        <span class="app" role="listitem" aria-hidden="true"><i>M</i>Mail</span><span class="app" role="listitem" aria-hidden="true"><i>S</i>Slack</span><span class="app" role="listitem" aria-hidden="true"><i>N</i>Notes</span><span class="app" role="listitem" aria-hidden="true"><i>M</i>Messages</span><span class="app" role="listitem" aria-hidden="true"><i>G</i>Google Docs</span><span class="app" role="listitem" aria-hidden="true"><i>N</i>Notion</span>
+        <span class="app" role="listitem"><i>C</i>ChatGPT</span><span class="app" role="listitem"><i>C</i>Claude</span><span class="app" role="listitem"><i>G</i>Google Docs</span><span class="app" role="listitem"><i>N</i>Notion</span><span class="app" role="listitem"><i>W</i>WhatsApp Web</span><span class="app" role="listitem"><i>D</i>Discord</span>
+        <span class="app" role="listitem" aria-hidden="true"><i>C</i>ChatGPT</span><span class="app" role="listitem" aria-hidden="true"><i>C</i>Claude</span><span class="app" role="listitem" aria-hidden="true"><i>G</i>Google Docs</span><span class="app" role="listitem" aria-hidden="true"><i>N</i>Notion</span><span class="app" role="listitem" aria-hidden="true"><i>W</i>WhatsApp Web</span><span class="app" role="listitem" aria-hidden="true"><i>D</i>Discord</span>
       </div>
       <div class="mq-row rev" role="list">
-        <span class="app" role="listitem"><i>V</i>VS Code</span><span class="app" role="listitem"><i>X</i>Xcode</span><span class="app" role="listitem"><i>T</i>Terminal</span><span class="app" role="listitem"><i>S</i>Safari &amp; Chrome</span><span class="app" role="listitem"><i>AI</i>AI chat apps</span><span class="app" role="listitem"><i>W</i>Word &amp; Pages</span>
-        <span class="app" role="listitem" aria-hidden="true"><i>V</i>VS Code</span><span class="app" role="listitem" aria-hidden="true"><i>X</i>Xcode</span><span class="app" role="listitem" aria-hidden="true"><i>T</i>Terminal</span><span class="app" role="listitem" aria-hidden="true"><i>S</i>Safari &amp; Chrome</span><span class="app" role="listitem" aria-hidden="true"><i>AI</i>AI chat apps</span><span class="app" role="listitem" aria-hidden="true"><i>W</i>Word &amp; Pages</span>
+        <span class="app" role="listitem"><i>V</i>VS Code</span><span class="app" role="listitem"><i>W</i>Word</span><span class="app" role="listitem"><i>O</i>Overleaf</span><span class="app" role="listitem"><i>B</i>Chrome &amp; Safari</span><span class="app" role="listitem"><i>G</i>Gmail</span><span class="app" role="listitem"><i>T</i>Terminal</span>
+        <span class="app" role="listitem" aria-hidden="true"><i>V</i>VS Code</span><span class="app" role="listitem" aria-hidden="true"><i>W</i>Word</span><span class="app" role="listitem" aria-hidden="true"><i>O</i>Overleaf</span><span class="app" role="listitem" aria-hidden="true"><i>B</i>Chrome &amp; Safari</span><span class="app" role="listitem" aria-hidden="true"><i>G</i>Gmail</span><span class="app" role="listitem" aria-hidden="true"><i>T</i>Terminal</span>
       </div>
     </div>
     <div class="mq-bar"><button class="mq-toggle" id="mqToggle" type="button" aria-controls="marquee" aria-pressed="false"><svg class="ico"><use href="#i-pause"/></svg><span>Pause</span></button></div>
@@ -758,10 +769,15 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; justify-content: 
         <div class="plans" id="plans" role="list" aria-label="Plans">
           <p class="plans-title">Plans after the launch offer</p>
           <div class="tiers" role="list">
-          <div class="tier" role="listitem" style="--i:0"><div class="tier-copy"><h3>Free</h3><div class="tier-tag">To try it out</div><ul><li style="--k:0"><span><span id="freeCount">3,000</span> words a week on that computer, at full quality</span></li><li style="--k:1"><span>Real-time dictation in every app, offline</span></li><li style="--k:2"><span>Automatic punctuation</span></li><li style="--k:3"><span>Hold-to-talk or tap-to-toggle</span></li></ul></div><div class="tier-per"><div class="tier-t" style="grid-column:1/-1"><small>always</small><b>₹0</b></div></div></div>
-          <div class="tier" role="listitem" style="--i:1"><div class="tier-copy"><h3>Lite</h3><div class="tier-tag">For light use</div><ul><li style="--k:0"><span><span id="liteCount">20,000</span> words a week in total, across all computers signed in with the same email</span></li><li style="--k:1"><span>Works on up to 3 computers</span></li></ul><div class="tier-incl">Includes all Free features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹29</b><button class="btn btn-primary plan-buy" type="button" data-plan="lite-weekly" hidden>Buy</button></div><div class="tier-t"><small>month</small><b>₹59</b><button class="btn btn-primary plan-buy" type="button" data-plan="lite-monthly" hidden>Buy</button></div><div class="tier-t"><small>year</small><b>₹499</b><button class="btn btn-primary plan-buy" type="button" data-plan="lite-yearly" hidden>Buy</button></div></div></div>
-          <div class="tier" role="listitem" style="--i:2"><div class="tier-copy"><h3>Plus</h3><div class="tier-tag">For everyday work</div><ul><li style="--k:0"><span>Unlimited words</span></li><li style="--k:1"><span>“Hey Jarvis” wake phrase (Mac and Windows)</span></li><li style="--k:2"><span>Voice lock for your wake phrase (Mac and Windows)</span></li><li style="--k:3"><span>Capture your computer’s audio too (Mac and Windows)</span></li></ul><div class="tier-incl">Includes all Lite features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹39</b><button class="btn btn-primary plan-buy" type="button" data-plan="plus-weekly" hidden>Buy</button></div><div class="tier-t"><small>month</small><b>₹99</b><button class="btn btn-primary plan-buy" type="button" data-plan="plus-monthly" hidden>Buy</button></div><div class="tier-t"><small>year</small><b>₹799</b><button class="btn btn-primary plan-buy" type="button" data-plan="plus-yearly" hidden>Buy</button></div></div></div>
-          <div class="tier top" role="listitem" style="--i:3"><div class="tier-copy"><h3>Pro</h3><div class="tier-tag">For power users · not on sale yet</div><ul><li style="--k:0"><span>Your own words and names <span class="soon-tag">Soon</span></span></li><li style="--k:1"><span>Audio file to text, on your computer <span class="soon-tag">Soon</span></span></li></ul><div class="tier-incl">Includes all Plus features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹79</b><span class="soon-tag">Soon</span></div><div class="tier-t"><small>month</small><b>₹199</b><span class="soon-tag">Soon</span></div><div class="tier-t"><small>year</small><b>₹1,599</b><span class="soon-tag">Soon</span></div></div></div>
+          <div class="tier" role="listitem" style="--i:0"><div class="tier-copy"><h3>Free</h3><div class="tier-tag">To try it out · ~8 mins of speech a week</div><ul><li style="--k:0"><span><span id="freeCount">1,000</span> words a week on that computer, at full quality</span></li><li style="--k:1"><span>Real-time dictation in every app, offline</span></li><li style="--k:2"><span>Automatic punctuation</span></li><li style="--k:3"><span>Hold-to-talk or tap-to-toggle</span></li></ul></div><div class="tier-per"><div class="tier-t" style="grid-column:1/-1"><small>always</small><b>₹0</b></div></div></div>
+          <div class="tier" role="listitem" style="--i:1"><div class="tier-copy"><h3>Lite</h3><div class="tier-tag">5× Free · for weekly prompts &amp; notes</div><ul><li style="--k:0"><span><span id="liteCount">5,000</span> words a week in total, across all computers signed in with the same email</span></li><li style="--k:1"><span>Works on up to 3 computers</span></li></ul><div class="tier-incl">Includes all Free features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹29</b><span class="tier-sub">Sprint</span><button class="btn btn-primary plan-buy" type="button" data-plan="lite-weekly" hidden>Buy</button></div><div class="tier-t"><small>month</small><b>₹59</b><button class="btn btn-primary plan-buy" type="button" data-plan="lite-monthly" hidden>Buy</button></div><div class="tier-t"><small>year</small><b>₹499</b><span class="tier-sub">₹42/mo</span><button class="btn btn-primary plan-buy" type="button" data-plan="lite-yearly" hidden>Buy</button></div></div></div>
+          <div class="tier top" role="listitem" style="--i:2"><div class="tier-copy"><div class="tier-head"><h3>Plus</h3><span class="popular-tag">Most popular</span></div><div class="tier-tag">Best for students · unlimited + hostel voice lock</div><ul><li style="--k:0"><span>Unlimited words</span></li><li style="--k:1"><span>“Hey Jarvis” hands-free (Mac and Windows)</span></li><li style="--k:2"><span>Voice lock for noisy hostels &amp; shared rooms</span></li><li style="--k:3"><span>Capture YouTube, NPTEL &amp; Zoom lecture audio offline</span></li></ul><div class="tier-incl">Includes all Lite features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹39</b><span class="tier-sub">Exam pass</span><button class="btn btn-primary plan-buy" type="button" data-plan="plus-weekly" hidden>Buy</button></div><div class="tier-t"><small>month</small><b>₹99</b><span class="tier-sub">Everyday</span><button class="btn btn-primary plan-buy" type="button" data-plan="plus-monthly" hidden>Buy</button></div><div class="tier-t"><small>year</small><b>₹799</b><span class="tier-sub">₹67/mo · 2 sem</span><button class="btn btn-primary plan-buy" type="button" data-plan="plus-yearly" hidden>Buy</button></div></div></div>
+          <div class="tier" role="listitem" style="--i:3"><div class="tier-copy"><h3>Pro</h3><div class="tier-tag">For power users · not on sale yet</div><ul><li style="--k:0"><span>Custom words, Indian names &amp; technical terms <span class="soon-tag">Soon</span></span></li><li style="--k:1"><span>Offline lecture audio or video file to text <span class="soon-tag">Soon</span></span></li></ul><div class="tier-incl">Includes all Plus features</div></div><div class="tier-per"><div class="tier-t"><small>week</small><b>₹69</b><span class="soon-tag">Soon</span></div><div class="tier-t"><small>month</small><b>₹149</b><span class="soon-tag">Soon</span></div><div class="tier-t"><small>year</small><b>₹1,499</b><span class="soon-tag">Soon</span></div></div></div>
+          </div>
+          <div class="compare-strip" aria-label="How Jarvis Dictate compares">
+            <div class="cmp-col ours"><small>Jarvis Dictate Plus</small><b>₹99/mo · 100% offline</b><p>Unlimited words on Mac &amp; Windows, hostel Voice Lock, and lecture audio capture — even on airplane mode.</p></div>
+            <div class="cmp-col"><small>Cloud AI dictation</small><b>₹1,200+/mo · Cloud only</b><p>Needs constant fast Wi-Fi, caps free users at ~2,000 words/week, and uploads your voice to external servers.</p></div>
+            <div class="cmp-col"><small>Typing on a keyboard</small><b>~40 WPM · 3× slower</b><p>2,000-word lab reports, Overleaf drafts, and detailed ChatGPT prompts take hours instead of minutes.</p></div>
           </div>
           <form class="buy-form" id="buyForm" hidden novalidate>
             <p class="buy-title" id="buyTitle">Buy</p>
@@ -965,12 +981,13 @@ const heroVoice = { talking: false, pulse: 0 };
 
   // Each step: [final text so far, volatile tail being guessed]
   const steps = [
-    ["", "Quick"], ["", "Quick update,"], ["Quick update:", " the bill"], ["Quick update:", " the bill is"],
-    ["Quick update: the build is", " ready"], ["Quick update: the build is ready", " and the"],
-    ["Quick update: the build is ready and the", " release"], ["Quick update: the build is ready and the release notes", " are in the"],
-    ["Quick update: the build is ready and the release notes are in the shared folder.", ""],
-    ["Quick update: the build is ready and the release notes are in the shared folder.", " Let's ship"],
-    ["Quick update: the build is ready and the release notes are in the shared folder. Let's ship on Friday.", ""],
+    ["", "Explain"], ["", "Explain virtual"], ["Explain virtual memory", " page replace"],
+    ["Explain virtual memory page replacement", " algorithms"],
+    ["Explain virtual memory page replacement algorithms", " with a comparison"],
+    ["Explain virtual memory page replacement algorithms with a comparison table", " for my exam"],
+    ["Explain virtual memory page replacement algorithms with a comparison table for my exam notes.", ""],
+    ["Explain virtual memory page replacement algorithms with a comparison table for my exam notes.", " Include two short"],
+    ["Explain virtual memory page replacement algorithms with a comparison table for my exam notes. Include two short numerical examples.", ""],
   ];
   const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   const caret = '<span class="caret" aria-hidden="true"></span>';
@@ -1012,7 +1029,7 @@ const heroVoice = { talking: false, pulse: 0 };
       }
       pill.textContent = "“Thanks Jarvis”";
       await wait(900);
-      talking = heroVoice.talking = false; pill.textContent = "Done. Your message is ready to send.";
+      talking = heroVoice.talking = false; pill.textContent = "Done. Ready to send in ChatGPT.";
       flare.dataset.mode = "still";
       await wait(2600);
       flare.dataset.mode = "trace";

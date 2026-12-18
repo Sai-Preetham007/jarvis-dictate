@@ -411,6 +411,17 @@ kbd { font: 600 0.85rem/1 var(--body); color: var(--ink); background: linear-gra
 @keyframes tier-bob { 50% { transform: translateY(-2px) scale(1.25); } }
 .tier-incl { margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed rgba(226, 189, 126, 0.3); color: var(--muted); font-size: 0.82rem; }
 .tier-incl::before { content: "✓ "; color: #7ee0a8; }
+.popular-tag { display: inline-block; padding: 0.14rem 0.55rem; border-radius: 999px; font: 600 0.66rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--night); background: linear-gradient(90deg, var(--lilac), var(--iris)); box-shadow: 0 4px 14px -4px rgba(226, 189, 126, 0.7); white-space: nowrap; }
+.tier-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.tier-sub { font: 500 0.7rem/1.2 var(--mono); color: var(--lilac); opacity: 0.9; }
+.compare-strip { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin-top: 0.2rem; }
+.cmp-col { min-width: 0; padding: 1.05rem 1.2rem; border-radius: 18px; background: rgba(19, 17, 20, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); display: grid; gap: 0.35rem; align-content: start; }
+.cmp-col.ours { background: radial-gradient(120% 120% at 0% 0%, rgba(226, 189, 126, 0.12), transparent 65%), rgba(19, 17, 20, 0.78); box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.45); }
+.cmp-col small { font: 600 0.72rem/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.cmp-col.ours small { color: var(--lilac); }
+.cmp-col b { font: 700 1.1rem/1.25 var(--display); color: #fff; }
+.cmp-col p { margin: 0; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
+@media (max-width: 860px) { .compare-strip { grid-template-columns: minmax(0, 1fr); } }
 .soon-tag { display: inline-block; margin-left: 0.35rem; padding: 0.05rem 0.45rem; border-radius: 999px; font: 600 0.64rem/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lilac); white-space: nowrap;
   box-shadow: inset 0 0 0 1px rgba(226, 189, 126, 0.45); background: linear-gradient(100deg, transparent 30%, rgba(226, 189, 126, 0.35) 50%, transparent 70%) 200% 0 / 250% 100%; animation: tier-shine 3.2s linear infinite; }
 @keyframes tier-shine { to { background-position: -100% 0; } }
