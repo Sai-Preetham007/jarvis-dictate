@@ -1,6 +1,6 @@
 # Refunds and cancellation
 
-Jarvis Dictate is designed so you can test everything before paying: a free unlimited launch offer today, and a permanent free weekly allowance (500 words a week) afterwards.
+Jarvis Dictate is designed so you can test everything before paying: a free unlimited launch offer today, and a permanent free weekly allowance (1,500 words a week) afterwards.
 
 ## Cancel any time
 To cancel an active subscription, sign in and open Settings → Account → Cancel renewal, then confirm with the 6-digit code sent to your email. Your plan will not renew again and keeps working until the end of the period you paid for.

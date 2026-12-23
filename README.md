@@ -19,7 +19,7 @@ Built for students, developers, and writers who want 3× faster dictation inside
 | **Works offline / dead hostel Wi-Fi** | **Yes** (works in airplane mode after 1-time model setup) | No |
 | **Hostel Voice Lock** | **Yes** (local speaker voiceprint ignores roommates & TV) | No |
 | **System / Lecture audio capture** | **Yes** (transcribe YouTube, NPTEL, Zoom locally) | Separate bot / paid tier |
-| **Pricing after launch** | Free `500 words/wk` · Lite `₹59/mo` (`2,500/wk`) · Plus `₹99/mo` (`₹39/wk` Exam Pass) | `~$15/mo` (`₹1,260+/mo`) |
+| **Pricing after launch** | Free `1,500 words/wk` · Lite `₹59/mo` (`3,000/wk`) · Plus `₹99/mo` (`₹39/wk` Exam Pass) | `~$15/mo` (`₹1,260+/mo`) |
 
 ## Download
 

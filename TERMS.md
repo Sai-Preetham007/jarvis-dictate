@@ -6,8 +6,8 @@ During the launch offer you may download and use Jarvis Dictate free of charge f
 
 ## Plans after the launch offer
 
-- **Free:** 500 words a week per computer at full quality. At the limit, dictation pauses until Monday.
-- **Lite:** ₹29 a week, ₹59 a month or ₹499 a year. 2,500 words a week in total across your signed-in computers.
+- **Free:** 1,500 words a week per computer at full quality. At the limit, dictation pauses until Monday.
+- **Lite:** ₹29 a week, ₹59 a month or ₹499 a year. 3,000 words a week in total across your signed-in computers.
 - **Plus:** ₹39 a week, ₹99 a month or ₹799 a year. Unlimited words, plus "Hey Jarvis", voice lock and audio capture where the app offers them.
 - **Pro (target launch February 7, 2027; currently unavailable for purchase):** ₹69 a week, ₹149 a month or ₹1,499 a year. Everything in Plus, plus the Pro features listed on the website as they become available.
 - A paid plan works on up to 3 of your computers. Prices and plans may change for new purchases; a change never alters a period you have already paid for.
