@@ -26,7 +26,7 @@ Built for students, developers, and writers who want 3× faster dictation inside
 | Platform | Download |
 |---|---|
 | **macOS** (Apple silicon, macOS 26 or later) | [Download the latest DMG](https://github.com/Sai-Preetham007/jarvis-dictate/releases/latest/download/JarvisDictate.dmg) |
-| **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.6/JarvisDictate-setup.exe) |
+| **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.7/JarvisDictate-setup.exe) |
 | **Android** (Offline voice keyboard) | Target launch: **February 28, 2027** ([Join waitlist](https://jarvisdictate.com/#feedback)) |
 | **iOS** (Offline voice keyboard) | Target launch: **March 18, 2027** ([Join waitlist](https://jarvisdictate.com/#feedback)) |
 
