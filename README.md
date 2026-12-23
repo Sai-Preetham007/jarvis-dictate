@@ -40,13 +40,12 @@ The reset arrow clears the personal word count on this computer. **Undo** is ava
 
 ## Personal spellings
 
-On Mac 1.8.0 or Windows 1.4.9 and later, just correct a wrong word by hand after dictating. The floating bar shows the change and asks what to do:
+When Jarvis gets a word wrong, press **Fix** in the floating bar, next to **Multi** (Mac 1.8.1 or Windows 1.4.10 and later). Pick the word in the small window and type the right one:
 
 - **Save on this computer** uses your spelling from now on.
 - **Help improve Jarvis** does the same and also sends us those words, the language, the app version and a random ID, so that we can work on the mistake for everyone. It never sends your voice.
-- **Ignore** doesn't ask about it again.
 
-The **Fix** button in the bar, next to **Multi**, opens a small window where you can pick a wrong word from what you just said. You can also add, review or **Forget** spellings in **Settings → General → Corrections**, and turn the question off there.
+You can also add, review or **Forget** spellings in **Settings → General → Corrections**.
 
 **Reduce accidental profanity** is on by default. This optional English setting uses nearby words and earlier readings to catch a few common mix-ups. It can miss mistakes or change a word you intended.
 

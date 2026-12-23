@@ -10,15 +10,16 @@ For personal spellings, you can review the last 500 characters of your most rece
 
 ## When you correct a word
 
-When you put a word right by hand soon after dictating, Jarvis can notice and ask what to do with it. To notice, it reads the text box you just dictated into, for about 30 seconds after the dictation (up to 45 if you are still typing), and compares it with what it typed. It never reads password boxes. It also notices that you pressed a key that changes text, such as Backspace, but not which letters you type. This happens on your computer. Jarvis doesn't keep or send what it reads there.
-
-Nothing is saved or sent until you press a button:
+When Jarvis gets a word wrong, you can press **Fix** in the bar, pick the word and type the right one. Nothing is saved or sent until you press a button:
 
 - **Save on this computer** keeps the pair of words, for example “razor pay” and “Razorpay”, on your computer only.
 - **Help improve Jarvis** keeps it on your computer and also sends it to us. See the next section.
-- **Ignore** keeps a note on your computer so that Jarvis doesn't ask about that pair again.
 
-You can turn this off with **Ask about words I correct** in Settings → General → Corrections, and remove any saved pair with **Forget**.
+You can remove any saved pair with **Forget** in Settings → General → Corrections.
+
+While you dictate, Jarvis notices that you pressed a key that changes text, such as Backspace, but not which letters you type, so that it doesn't type into the middle of your own edit. This happens on your computer.
+
+Mac version 1.8.0 could also notice words you corrected by hand. For that it read the text box you had just dictated into for up to 45 seconds, only on your computer and never password boxes. Version 1.8.1 no longer does this.
 
 Windows testers can choose to keep dictation recordings locally and export a test report. If you enable recordings, review the report before sharing it. Background wake listening and voice setup are excluded from these reports.
 
