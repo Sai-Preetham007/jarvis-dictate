@@ -1382,7 +1382,7 @@ const heroVoice = { talking: false, pulse: 0 };
       "Subscriptions renew automatically through Razorpay. Cancel renewal in Settings → Account. Switching starts a new billing period immediately without credit for unused days. Use the same email in Jarvis." :
       "Paid plans are unavailable right now. No payment is required.";
   }
-  let offerTimer, refreshID = 0;
+  let offerTimer, refreshID = 0, misses = 0;
   async function refresh() {
     const id = ++refreshID;
     clearTimeout(offerTimer);
@@ -1392,6 +1392,7 @@ const heroVoice = { talking: false, pulse: 0 };
       const s = await r.json();
       if (typeof s.active !== "boolean" || !Number.isInteger(s.free_words_per_week) || !Number.isInteger(s.lite_words_per_week)) throw Error();
       if (id !== refreshID) return;
+      misses = 0;
       render(s);
       if (s.active && s.end_date && Number.isInteger(s.now)) {
         // Use the server clock so a laptop in a different time zone updates at the same instant.
@@ -1400,10 +1401,9 @@ const heroVoice = { talking: false, pulse: 0 };
       }
     } catch {
       if (id !== refreshID) return;
-      enabled = false;
-      buttons.forEach(b => { b.hidden = true; });
-      close();
-      byId("plansNote").textContent = "Checkout is unavailable. Check the app for your current access.";
+      // A dropped connection: ask again soon. Someone who is already buying keeps the pop-up; the server checks at payment anyway.
+      if (++misses < 6) offerTimer = setTimeout(refresh, 4000 * misses);
+      if (!enabled) byId("plansNote").textContent = "Checkout is unavailable. Check the app for your current access.";
     }
   }
   refresh();
