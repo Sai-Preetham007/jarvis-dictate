@@ -15,7 +15,7 @@ Built for students, developers, and writers who want 3× faster dictation inside
 
 | | Jarvis Dictate | Cloud dictation apps |
 |---|---|---|
-| **Where speech runs** | **100% on-device** (Apple Speech on Mac · NVIDIA Parakeet on Windows) | Cloud GPU servers (uploads audio) |
+| **Where speech runs** | **100% on-device** (Apple Speech and NVIDIA Parakeet on Mac · NVIDIA Parakeet on Windows) | Cloud GPU servers (uploads audio) |
 | **Works offline / dead hostel Wi-Fi** | **Yes** (works in airplane mode after 1-time model setup) | No |
 | **Hostel Voice Lock** | **Yes** (local speaker voiceprint ignores roommates & TV) | No |
 | **System / Lecture audio capture** | **Yes** (transcribe YouTube, NPTEL, Zoom locally) | Separate bot / paid tier |
@@ -26,7 +26,7 @@ Built for students, developers, and writers who want 3× faster dictation inside
 | Platform | Download |
 |---|---|
 | **macOS** (Apple silicon, macOS 26 or later) | [Download the latest DMG](https://github.com/Sai-Preetham007/jarvis-dictate/releases/latest/download/JarvisDictate.dmg) |
-| **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.4.8/JarvisDictate-setup.exe) |
+| **Windows** (10 or 11, 64-bit) | [Download the Windows installer](https://github.com/Sai-Preetham007/jarvis-dictate/releases/download/win-v1.10.0/JarvisDictate-setup.exe) |
 | **Android** (Offline voice keyboard) | Target launch: **February 28, 2027** ([Join waitlist](https://jarvisdictate.com/#feedback)) |
 | **iOS** (Offline voice keyboard) | Target launch: **March 18, 2027** ([Join waitlist](https://jarvisdictate.com/#feedback)) |
 
