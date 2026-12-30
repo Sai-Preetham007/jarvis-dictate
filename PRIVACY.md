@@ -48,7 +48,9 @@ Payments are taken by Razorpay. We never see your card or UPI details. Razorpay 
 
 ## Deleting your data
 
-In the app, open Settings, then Account, then delete your account. It asks for a code sent to your email, then removes your account, computers and plan record from the licence server. We also remove your weekly usage and grant records and request cancellation of recurring payments. Contact support if you do not receive confirmation. We keep stopped subscription references and billing event logs so that later payment messages cannot reactivate a deleted plan. If you cannot sign in, contact support to request deletion.
+**On your computer.** Uninstalling Jarvis deletes everything it stored there: settings, spellings, voice, sign-in and the speech model. On the Mac, use **Uninstall Jarvis** in Settings → About. If you only drag the app to the Trash, macOS keeps those files; Jarvis then offers to delete them when you install it again. On Windows, uninstall it in Settings → Apps and leave the box ticked. This works from version 1.12.0.
+
+**Your account.** In the app, open Settings, then Account, then delete your account. It asks for a code sent to your email, then removes your account, computers and plan record from the licence server. We also remove your weekly usage and grant records and request cancellation of recurring payments. Contact support if you do not receive confirmation. We keep stopped subscription references and billing event logs so that later payment messages cannot reactivate a deleted plan. If you cannot sign in, contact support to request deletion.
 
 ## Questions
 
